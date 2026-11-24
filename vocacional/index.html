@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Teste Vocacional · La Vie Consultoria</title>
-<meta name="description" content="Descubra em 8 minutos a área de trabalho com mais a sua cara, com base na teoria de interesses de Holland, e entre no banco de talentos da La Vie Consultoria.">
+<meta name="description" content="Descubra em 8 minutos a área de trabalho com mais a sua cara, com o método próprio da La Vie, e entre no banco de talentos da La Vie Consultoria.">
 <link rel="icon" type="image/png" href="/logo.png" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/png" href="/logo-branco.png" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="/logo.png">
@@ -237,10 +237,39 @@
   .vaga-item b{display:block;font-weight:500;color:var(--dark);font-size:0.92rem;line-height:1.3}
   .vaga-item small{display:block;font-size:0.76rem;color:var(--muted);font-weight:400;margin-top:0.15rem}
   .vaga-item span{flex:none;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:500;color:var(--charcoal);white-space:nowrap}
-  .cv{margin-top:1.6rem;padding:1.4rem 1.5rem;border:1px solid var(--sand-dark);border-radius:var(--radius);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 1.5rem;align-items:center}
-  .cv h3{font-family:var(--serif);font-weight:400;font-size:1.3rem;color:var(--dark);line-height:1.2;text-transform:none;letter-spacing:0;margin-bottom:0.3rem}
-  .cv p{font-size:0.85rem;color:var(--charcoal);font-weight:400;margin:0}
-  .cv .btn{white-space:nowrap}
+  /* Pacotes Carreira com Método (gancho de venda no fim do resultado) */
+  .pacotes{margin-top:2.2rem;padding-top:2rem;border-top:1px solid var(--border);scroll-margin-top:1rem}
+  .pacotes-topo{text-align:center;margin-bottom:1.4rem}
+  .pacotes-topo .eyebrow{margin-bottom:0.5rem}
+  .pacotes-topo h3{font-family:var(--serif);font-weight:300;font-size:clamp(1.8rem,4.2vw,2.4rem);line-height:1.1;color:var(--dark);text-transform:none;letter-spacing:0;margin:0}
+  .pacotes-topo h3 em{color:var(--accent)}
+  .pacotes-topo p{font-size:0.9rem;font-weight:400;color:var(--charcoal);max-width:52ch;margin:0.7rem auto 0}
+  .pacote{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.45fr);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:0.9rem;background:var(--white)}
+  .pacote.destaque{border:1.5px solid var(--sand-dark)}
+  .pacote .lado{padding:1.3rem 1.3rem 1.2rem;background:var(--bg-alt);display:flex;flex-direction:column}
+  .pacote:nth-of-type(3) .lado{background:#DED5CC}
+  .pacote:nth-of-type(4) .lado{background:#D9D0C6}
+  .pacote .num{font-size:0.62rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--accent);font-weight:500}
+  .pacote .lado b{display:block;font-family:var(--serif);font-weight:500;font-size:1.7rem;line-height:1.1;color:var(--dark);margin-top:0.2rem}
+  .pacote .para{font-family:var(--serif);font-style:italic;font-size:1rem;line-height:1.35;color:var(--muted);margin-top:0.4rem}
+  .pacote .selos{display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.8rem}
+  .pacote .selos span{font-size:0.56rem;letter-spacing:0.16em;text-transform:uppercase;font-weight:500;padding:0.3rem 0.7rem;border-radius:999px;background:var(--charcoal);color:var(--white)}
+  .pacote .selos span.claro{background:transparent;border:1px solid var(--charcoal);color:var(--charcoal)}
+  .pacote .preco{font-family:var(--serif);color:var(--dark);margin-top:auto;padding-top:0.9rem;line-height:1}
+  .pacote .preco small{font-size:1rem;vertical-align:top;margin-right:0.15rem}
+  .pacote .preco span{font-size:2.6rem;font-weight:400}
+  .pacote .itens{padding:1.2rem 1.4rem;display:flex;flex-direction:column}
+  .pacote ul{list-style:none;flex:1}
+  .pacote li{padding:0.55rem 0 0.55rem 1.1rem;position:relative;border-bottom:1px dashed var(--sand)}
+  .pacote li:last-child{border-bottom:0}
+  .pacote li::before{content:"";position:absolute;left:0;top:1.05rem;width:6px;height:6px;border-radius:50%;background:var(--sand-dark)}
+  .pacote li strong{display:block;font-weight:500;color:var(--dark);font-size:0.9rem;line-height:1.35}
+  .pacote li small{display:block;font-size:0.78rem;color:var(--muted);font-weight:400;line-height:1.45;margin-top:0.1rem}
+  .pacote .btn{margin-top:0.9rem;align-self:flex-start;padding:0.8rem 1.4rem;font-size:0.68rem}
+  .pacotes-rodape{text-align:center;font-size:0.8rem;color:var(--muted);font-weight:400;margin-top:1.1rem}
+  .pacotes-rodape a{color:var(--charcoal)}
+  .ponte{margin-top:1.2rem;font-size:0.85rem;font-weight:400;text-align:center}
+  .ponte a{color:var(--charcoal)}
   .btn-img{background:var(--sand-dark);color:var(--white)}
   .btn-img:hover{background:var(--accent)}
   @media(max-width:600px){
@@ -276,8 +305,11 @@
     .barra{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 2.8rem;font-size:0.78rem}
     .actions button,.actions .btn{flex:1}
     .actions .right{width:100%;margin-left:0}
-    .cv{grid-template-columns:1fr}
-    .cv .btn{white-space:normal}
+    .pacote{grid-template-columns:1fr}
+    .pacote .lado{padding:1.1rem 1.15rem}
+    .pacote .preco{padding-top:0.6rem}
+    .pacote .itens{padding:0.9rem 1.15rem 1.15rem}
+    .pacote .btn{align-self:stretch}
   }
 </style>
 </head>
@@ -298,9 +330,9 @@
       <div class="fato"><b>8</b><span>áreas da La Vie</span></div>
       <div class="fato"><b>na hora</b><span>resultado</span></div>
     </div>
-    <p class="base">Teste próprio da La Vie, baseado na teoria de interesses profissionais de John Holland (RIASEC), a mesma usada em instrumentos de orientação de carreira reconhecidos no mundo todo. O resultado é um ponto de partida, não um veredito.</p>
+    <p class="base">Teste próprio da La Vie, criado por quem recruta todos os dias. Ele cruza seis estilos de interesse com as oito áreas em que a La Vie recruta. O resultado é um ponto de partida, não um veredito.</p>
   </div>
-  <div class="selo-hero" aria-hidden="true"><b>RIASEC</b><small>Modelo de Holland</small></div>
+  <div class="selo-hero" aria-hidden="true"><b>6</b><small>estilos de interesse</small></div>
 </div></header>
 
 <main class="wrap">
@@ -361,14 +393,15 @@
       <span class="eyebrow">O que é</span>
       <h2>Um teste vocacional gratuito, <em>ligado a vagas reais.</em></h2>
       <p>Feito pela La Vie Consultoria, de Goiânia, para quem quer descobrir em qual área de trabalho tem mais chance de se dar bem: administrativo, comercial e vendas, recursos humanos, financeiro, marketing, educação, atendimento ou logística. Serve para quem está procurando o primeiro emprego, pensando em mudar de área ou em dúvida sobre que vaga buscar.</p>
-      <p>O perfil de interesses segue o modelo de John Holland (RIASEC), o mesmo usado por instrumentos de orientação de carreira reconhecidos no mundo todo.</p>
+      <p>O perfil mostra seis estilos de interesse da La Vie (prático, analítico, criativo, relacional, influente e organizado) e cruza esse perfil com as áreas de vagas reais que a La Vie atende.</p>
     </div>
     <div class="faq">
       <span class="eyebrow">Perguntas frequentes</span>
       <details><summary>O teste é gratuito?</summary><p>Sim, sem custo e sem conteúdo escondido atrás de pagamento.</p></details>
       <details><summary>Preciso me cadastrar?</summary><p>Pedimos nome, e-mail e WhatsApp antes de começar, para guardar o seu resultado e poder avisar quando surgir uma vaga na sua área. Os dados seguem a nossa <a href="/politica-de-privacidade">Política de Privacidade</a>.</p></details>
-      <details><summary>O resultado substitui uma orientação profissional?</summary><p>Não. Ele mostra seus interesses neste momento e serve como ponto de partida. Para uma orientação completa, procure um psicólogo ou orientador de carreira.</p></details>
+      <details><summary>O resultado substitui uma orientação profissional?</summary><p>Não. Ele mostra seus interesses neste momento e serve como ponto de partida. Para entender o resultado a fundo, a La Vie faz a devolutiva individual nos pacotes Carreira com Método, que aparecem no fim do resultado.</p></details>
       <details><summary>Qual a diferença para o Teste DISC?</summary><p>O Teste Vocacional indica a área com mais a ver com os seus interesses e é aberto a qualquer pessoa. O Teste DISC mostra como você se comporta no trabalho e é aplicado pela La Vie durante os processos seletivos, quando você se candidata a uma vaga.</p></details>
+      <details><summary>A La Vie ajuda com currículo, LinkedIn e entrevista?</summary><p>Sim. No fim do resultado você vê os pacotes Carreira com Método: devolutiva do teste, currículo estratégico, otimização de LinkedIn e mentoria para entrevistas, online para todo o Brasil. O teste continua gratuito para todos.</p></details>
       <details><summary>Posso refazer o teste?</summary><p>Pode. Interesses mudam com o tempo e com a experiência; vale refazer depois de alguns meses.</p></details>
       <details><summary>Sou empresa e quero usar o teste na minha equipe</summary><p>A La Vie aplica avaliações de perfil em processos seletivos e em projetos de gestão de pessoas. <a href="/empresas/?servico=liderancas">Fale com a gente</a>.</p></details>
     </div>
@@ -425,16 +458,17 @@
       funcoes:['Motorista','Auxiliar de logística','Conferente e estoquista','Analista de logística','Operador de expedição'],
       dica:'Informe CNH e categoria, cursos como MOPP e experiência com rotas, cargas ou controle de estoque. Para motorista, histórico limpo é diferencial.' }
   };
-  // Tipos de interesse de Holland (RIASEC), base teórica do teste
+  // Seis estilos de interesse da La Vie. As chaves internas (R, I, A, S, E, C) continuam as mesmas
+  // para não quebrar o que já foi gravado; o que a pessoa vê é o nome e a sigla La Vie.
   const RIASEC = {
-    R: { nome:'Realista',      resumo:'prefere o concreto: fazer, operar, consertar, mover.' },
-    I: { nome:'Investigativo', resumo:'gosta de analisar, entender a causa e decidir com dados.' },
-    A: { nome:'Artístico',     resumo:'cria, comunica e busca formas novas de apresentar as coisas.' },
-    S: { nome:'Social',        resumo:'ensina, ajuda, cuida e se realiza no contato com pessoas.' },
-    E: { nome:'Empreendedor',  resumo:'convence, lidera, negocia e gosta de meta.' },
-    C: { nome:'Convencional',  resumo:'organiza, confere, segue método e mantém tudo em ordem.' }
+    R: { nome:'Prático',    sigla:'P', resumo:'prefere o concreto: fazer, operar, consertar, mover.' },
+    I: { nome:'Analítico',  sigla:'A', resumo:'gosta de analisar, entender a causa e decidir com dados.' },
+    A: { nome:'Criativo',   sigla:'C', resumo:'cria, comunica e busca formas novas de apresentar as coisas.' },
+    S: { nome:'Relacional', sigla:'R', resumo:'ensina, ajuda, cuida e se realiza no contato com pessoas.' },
+    E: { nome:'Influente',  sigla:'I', resumo:'convence, lidera, negocia e gosta de meta.' },
+    C: { nome:'Organizado', sigla:'O', resumo:'organiza, confere, segue método e mantém tudo em ordem.' }
   };
-  // 54 afirmações: 6 por área, cada uma com o tipo de Holland que ela mede.
+  // 54 afirmações: 6 por área, cada uma com o estilo de interesse que ela mede.
   // Frases de atividade, sem nomear a área, em rodízio para cada tela misturar áreas.
   const AFIRMACOES = [
     ['adm','C','Monto planilhas e controles para acompanhar pedidos, prazos e documentos.'],
@@ -672,7 +706,7 @@
     // Sem destaque: ou tudo baixo (fraco) ou tudo parecido (plano, ex.: 5 em todas)
     const plano = (areas[0].pontos - mediaGeral * N_POR_AREA) < 3;
     const fraco = areas[0].pontos < N_POR_AREA * 3.5;
-    return { areas, holland, codigo: holland.slice(0, 3).map(x => x.k).join(''), fraco: fraco || plano, plano: plano && !fraco };
+    return { areas, holland, codigoInterno: holland.slice(0, 3).map(x => x.k).join(''), codigo: holland.slice(0, 3).map(x => RIASEC[x.k].sigla).join(''), fraco: fraco || plano, plano: plano && !fraco };
   }
   function respostas(){
     return AFIRMACOES.map((_, i) => { const el = document.querySelector(`input[name="q${i}"]:checked`); return el ? Number(el.value) : 0; });
@@ -700,7 +734,7 @@
       nome: dados.nome, email: dados.email, whatsapp: dados.whats, momento: dados.momento || null,
       area_principal: AREAS[lista[0].k].banco,
       areas_top: lista.slice(0, 3).map(x => AREAS[x.k].banco),
-      pontuacoes: Object.assign(Object.fromEntries(lista.map(x => [AREAS[x.k].banco, x.pontos])), { holland: res.codigo, riasec: Object.fromEntries(res.holland.map(x => [x.k, x.pct])), fraco: res.fraco }),
+      pontuacoes: Object.assign(Object.fromEntries(lista.map(x => [AREAS[x.k].banco, x.pontos])), { holland: res.codigoInterno, codigo_lavie: res.codigo, riasec: Object.fromEntries(res.holland.map(x => [x.k, x.pct])), fraco: res.fraco }),
       respostas: respostas(),
       email_dados: { area_nome: res.fraco ? (RIASEC[res.holland[0].k].nome + ' e ' + RIASEC[res.holland[1].k].nome) : AREAS[lista[0].k].nome, pct: lista[0].pct, codigo: res.codigo, fraco: res.fraco,
         resumo: AREAS[lista[0].k].resumo, funcoes: AREAS[lista[0].k].funcoes, dica: AREAS[lista[0].k].dica,
@@ -717,7 +751,7 @@
     return false;
   }
 
-  // Radar dos 6 tipos de Holland (SVG), na ordem R I A S E C
+  // Radar dos 6 estilos de interesse (SVG)
   function radarSVG(holland, tam = 260, cores = { linha:'#3A3A3A', area:'rgba(140,131,119,0.35)', grade:'#D8CFC4', texto:'#6F6B64' }){
     const ordem = 'RIASEC'.split(''); const W = tam * 1.75, H = tam * 1.08, cx = W / 2, cy = H / 2, r = tam * 0.36;
     const pt = (i, f) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + Math.cos(a) * r * f, cy + Math.sin(a) * r * f]; };
@@ -768,10 +802,47 @@
       return `<a class="vaga-item" href="${link}" target="_blank" rel="noopener noreferrer"><div><b>${esc(v.title)}</b><small>${esc(meta)}</small></div><span>Candidatar-se →</span></a>`;
     }).join('')}</div></div>`;
   }
-  function linkWhatsCurriculo(res){
-    const top = AREAS[res.areas[0].k];
-    const msg = `Olá! Fiz o Teste Vocacional da La Vie (código ${res.codigo}, área ${top.nome}) e quero saber como funciona a análise de currículo.`;
+  // Pacotes Carreira com Método para candidatos (mesmos textos e preços da arte oficial)
+  const PACOTES = [
+    { id:'essencial', n:1, nome:'Essencial', preco:197, para:'Para quem busca direcionamento e quer saber o que melhorar.', itens:[
+      ['Teste Vocacional com devolutiva','Suas principais aptidões e áreas de aderência.'],
+      ['Revisão de Currículo','Análise com o olhar de quem recruta e entrega do seu novo currículo, já revisado.'] ] },
+    { id:'posicionamento', n:2, nome:'Posicionamento', preco:397, para:'Para quem quer ser encontrado e atrair oportunidades.', itens:[
+      ['Teste Vocacional com devolutiva','Alinhamento de perfil e objetivos profissionais.'],
+      ['Currículo Estratégico','Documento completo, moderno e focado em resultados.'],
+      ['Otimização de LinkedIn','Perfil atrativo e estratégico para gerar visibilidade.'] ] },
+    { id:'carreira', n:3, nome:'Carreira', preco:697, completo:true, para:'Preparação total: do autoconhecimento à aprovação na vaga.', itens:[
+      ['Teste Vocacional com devolutiva','Clareza sobre seus próximos passos profissionais.'],
+      ['Currículo Estratégico','Documento otimizado para destacar suas competências.'],
+      ['Otimização de LinkedIn','Posicionamento digital de autoridade.'],
+      ['Mentoria para Entrevistas (2h)','Treino prático de postura, fala e comportamento para conquistar os recrutadores.'] ] }
+  ];
+  // Pacote indicado pelo momento que a pessoa marcou no início
+  const PACOTE_POR_MOMENTO = { 'Primeiro emprego':'essencial', 'Estudando':'essencial', 'Empregado, pensando em mudar':'posicionamento', 'Buscando recolocação':'posicionamento', 'Quero mudar de área':'carreira' };
+  function linkWhatsPacote(res, pac){
+    const area = res.fraco ? `perfil ${RIASEC[res.holland[0].k].nome} e ${RIASEC[res.holland[1].k].nome}` : `área ${AREAS[res.areas[0].k].nome}`;
+    const msg = pac
+      ? `Olá! Fiz o Teste Vocacional da La Vie (código ${res.codigo}, ${area}) e quero o pacote ${pac.nome} (R$ ${pac.preco}).`
+      : `Olá! Fiz o Teste Vocacional da La Vie (código ${res.codigo}, ${area}) e quero saber qual pacote é melhor para mim.`;
     return `https://wa.me/${WHATSAPP_LAVIE}?text=${encodeURIComponent(msg)}`;
+  }
+  function htmlPacotes(res){
+    const indicado = PACOTE_POR_MOMENTO[dados.momento] || '';
+    return `<div class="pacotes" id="pacotes">
+      <div class="pacotes-topo">
+        <span class="eyebrow">Carreira com Método · para candidatos</span>
+        <h3>Escolha o seu <em>próximo passo.</em></h3>
+        <p>Você já tem o seu resultado. Agora a La Vie transforma esse perfil em currículo, LinkedIn e entrevista preparados por quem recruta todos os dias. Online para todo o Brasil.</p>
+      </div>
+      ${PACOTES.map(pc => `<div class="pacote ${pc.id === indicado || (!indicado && pc.completo) ? 'destaque' : ''}">
+        <div class="lado"><span class="num">Pacote ${pc.n}</span><b>${pc.nome}</b><span class="para">${pc.para}</span>
+          ${(pc.id === indicado || pc.completo) ? `<div class="selos">${pc.id === indicado ? '<span>Indicado para o seu momento</span>' : ''}${pc.completo ? `<span class="${pc.id === indicado ? 'claro' : ''}">Mais completo</span>` : ''}</div>` : ''}
+          <div class="preco"><small>R$</small><span>${pc.preco}</span></div></div>
+        <div class="itens"><ul>${pc.itens.map(([t, d]) => `<li><strong>${t}</strong><small>${d}</small></li>`).join('')}</ul>
+          <a class="btn ${pc.id === indicado || (!indicado && pc.completo) ? 'btn-primary' : 'btn-ghost'}" href="${linkWhatsPacote(res, pc)}" target="_blank" rel="noopener noreferrer">Quero o pacote ${pc.nome}</a></div>
+      </div>`).join('')}
+      <p class="pacotes-rodape">Em dúvida sobre qual escolher? <a href="${linkWhatsPacote(res, null)}" target="_blank" rel="noopener noreferrer">Chame no WhatsApp (62) 99274-1488</a> e a La Vie te ajuda a decidir.</p>
+    </div>`;
   }
 
   let ultimoResultado = null;
@@ -784,7 +855,7 @@
     const h1 = RIASEC[res.holland[0].k], h2 = RIASEC[res.holland[1].k], h3 = RIASEC[res.holland[2].k];
     const textoShare = `Fiz o Teste Vocacional da La Vie: meu perfil é ${h1.nome} e ${h2.nome}, e a área com mais a minha cara é ${top.nome}. Descubra a sua em 8 minutos: ${SITE}/vocacional/`;
     const el = document.getElementById('telaResultado');
-    const selo = `<div class="selo"><b>${res.codigo}</b><small>Código Holland</small></div>`;
+    const selo = `<div class="selo"><b>${res.codigo}</b><small>Código La Vie</small></div>`;
     const topo = res.fraco
       ? `<div class="res-topo"><div class="selo-wrap">${selo}
           <div><span class="eyebrow">${esc(primeiro)}, seu perfil de interesses é:</span>
@@ -816,16 +887,13 @@
       ${res.fraco ? '' : `<div class="res-bloco"><h3>Funções que combinam com você</h3><div class="tags">${top.funcoes.map(f => `<span>${esc(f)}</span>`).join('')}</div></div>`}
       ${res.fraco ? '' : htmlVagas(vagas, lista[0].k)}
       ${cta}
-      <div class="res-bloco"><h3>Seu perfil de interesses (Holland)</h3>
+      <div class="res-bloco"><h3>Seu perfil de interesses</h3>
         <div class="radar-wrap">${radarSVG(res.holland)}
           <div class="radar-legenda">${res.holland.map((x, i) => `<div><div><b>${esc(RIASEC[x.k].nome)}</b>${i < 3 ? `<small>${esc(RIASEC[x.k].resumo)}</small>` : ''}</div><span>${x.pct}%</span></div>`).join('')}</div>
         </div></div>
       ${res.fraco ? '' : `
       <div class="res-bloco"><h3>Para se destacar nessa área</h3><p>${esc(top.dica)}</p></div>`}
-      <div class="cv">
-        <div><h3>Seu currículo mostra isso?</h3><p>A La Vie analisa o seu currículo com o olhar de quem recruta e, se quiser, monta um currículo estratégico para a sua área. Fale com a gente e saiba como funciona.</p></div>
-        <a class="btn btn-ghost" href="${linkWhatsCurriculo(res)}" target="_blank" rel="noopener noreferrer">Quero ajuda com o currículo</a>
-      </div>
+      <p class="ponte">Seu currículo e seu LinkedIn mostram esse perfil? <a href="#pacotes">Veja como a La Vie pode te ajudar ↓</a></p>
       ${res.fraco ? '' : `
       <div class="res-bloco"><h3>Também têm a sua cara</h3>
         <div class="secund">
@@ -834,6 +902,7 @@
         </div></div>`}
       <div class="res-bloco"><h3>Afinidade com as áreas em que a La Vie recruta</h3>
         <div class="barras">${lista.map((x, i) => `<div class="barra ${i === 0 && !res.fraco ? 'top' : ''}"><span class="nome">${esc(AREAS[x.k].nome)}</span><span class="trilho"><i style="width:${Math.max(x.pct, 3)}%"></i></span><span class="num">${x.pct}%</span></div>`).join('')}</div></div>
+      ${htmlPacotes(res)}
       <div class="compartilhar">
         <p>Conhece alguém que está em dúvida sobre a própria área? Compartilhe o seu resultado.</p>
         <div class="acoes">
@@ -843,7 +912,7 @@
         </div>
       </div>
       <p class="orientativo" id="avisoEmail">Enviamos uma cópia deste resultado para ${esc(dados.email)}.</p>
-      <p class="orientativo">Este resultado mostra seus interesses neste momento e serve como ponto de partida, não como veredito. Para uma orientação completa, converse com um psicólogo ou orientador de carreira.</p>
+      <p class="orientativo">Este resultado mostra seus interesses neste momento e serve como ponto de partida, não como veredito. Na devolutiva dos pacotes, a La Vie analisa o resultado com você.</p>
       <p id="avisoGravar" class="msg-erro" style="margin-top:1.2rem;">Seu resultado apareceu, mas não conseguimos guardá-lo. Se quiser, mande uma captura de tela para a La Vie pelo WhatsApp (62) 99274-1488.</p>`;
     document.querySelectorAll('.tela').forEach(s => s.classList.remove('ativa'));
     document.getElementById('progress').classList.add('hidden');
@@ -886,7 +955,7 @@
     g.beginPath(); g.arc(cx, cy, 150, 0, Math.PI * 2); g.fillStyle = '#F2F1ED'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#B8AFA4'; g.stroke();
     g.beginPath(); g.arc(cx, cy, 136, 0, Math.PI * 2); g.lineWidth = 1.5; g.strokeStyle = '#D8CFC4'; g.stroke();
     centro(res.codigo, cy + 26, `500 112px ${SERIF}`, '#1a1917', 8);
-    centro('CÓDIGO HOLLAND', cy + 74, `500 18px ${SANS}`, '#8C8377', 5);
+    centro('MEU CÓDIGO LA VIE', cy + 74, `500 18px ${SANS}`, '#8C8377', 5);
     // área
     const areaTxt = res.fraco ? `${h1.nome} e ${h2.nome}` : top.nome;
     let fs = 92; g.font = `300 ${fs}px ${SERIF}`; while (g.measureText(areaTxt).width > W - 140 && fs > 50){ fs -= 4; g.font = `300 ${fs}px ${SERIF}`; }
