@@ -2683,15 +2683,16 @@ function _agConfirmaRemarcacao(rem){
 }
 
 // ── LINK DE AGENDAMENTO (22/11/2026) ────────────────────────────────────────
-// O candidato recebe um link único (lavieconsultoria.com/agendar/?t=...), vê só os
+// O candidato recebe um link único (lavieconsultoria.com/agendar/?codigo), vê só os
 // horários livres da disponibilidade da Chrys e, ao escolher, a Entrevista La Vie
 // entra sozinha na agenda (banco: lv_agendamento_marcar). O convite do Google sai
 // quando o painel abre (ver _agSincronizarMarcadosPeloLink).
-const AGENDAR_URL='https://lavieconsultoria.com/agendar/?t=';
+// Desde 07/12/2026 o código é curto (10 letras) e vai direto depois do "?". Links antigos com ?t= seguem abrindo.
+const AGENDAR_URL='https://lavieconsultoria.com/agendar/?';
 function _textoLinkAgendamento(c, link){
   const v=getVagas().find(x=>x.id===c.vagaId);
   const prim=_cartaoPrimeiroNome(c.nome||'');
-  return `Olá, ${prim}! Aqui é a Chrys, da La Vie Consultoria.\n\nQuero marcar um bate-papo online com você sobre a vaga de ${(v&&v.titulo)||'[VAGA]'}, de uns 30 minutos. Escolha o melhor horário aqui:\n${link}\n\nSe nenhum horário der certo, me avisa por aqui.`;
+  return `Olá, ${prim}! Aqui é a Chrys, da La Vie Consultoria.\n\nQuero marcar um bate-papo online com você sobre a vaga de ${(v&&v.titulo)||'[VAGA]'}, de uns 15 minutos. Escolha o melhor horário aqui:\n${link}\n\nSe nenhum horário der certo, me avisa por aqui.`;
 }
 async function abrirLinkAgendamento(candId){
   const c=getCands().find(x=>x.id===candId); if(!c){ alert('Candidato não encontrado.'); return; }

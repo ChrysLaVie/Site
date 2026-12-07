@@ -61,7 +61,9 @@
   const SB_URL='https://pdtwypuqfnglfaadubvz.supabase.co';
   const SB_KEY='sb_publishable_ZSbHiK2ZkFT3q0OJt--4qw_Q2Oc3MMK';
   const app=document.getElementById('app');
-  const token=new URLSearchParams(location.search).get('t')||'';
+  // Aceita o link antigo (?t=codigo) e o curto de 07/12/2026 (?codigo).
+  const _q=location.search.replace(/^\?/,'');
+  const token=new URLSearchParams(location.search).get('t')||(/^[A-Za-z0-9]{10,64}$/.test(_q)?_q:'');
   let dados=null;
 
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -122,7 +124,7 @@
     };
   }
   async function carregar(aviso){
-    if(token.length<40){ tela(`<h1>Link incompleto</h1><div class="caixa"><p>Abra o link exatamente como ele chegou na mensagem.</p>${falarComChrys()}</div>`); return; }
+    if(token.length<10){ tela(`<h1>Link incompleto</h1><div class="caixa"><p>Abra o link exatamente como ele chegou na mensagem.</p>${falarComChrys()}</div>`); return; }
     try{
       const d=await rpc('lv_agendamento_horarios',{p_token:token});
       if(d.erro==='expirado'){ tela(`<h1>Este link expirou</h1><div class="caixa"><p>Os links de agendamento valem por alguns dias.</p>${falarComChrys()}</div>`); return; }
