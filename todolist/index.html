@@ -291,7 +291,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
       <div class="field"><label for="nd">Prazo (opcional)</label><input id="nd" type="date"></div>
     </div>
     <div class="field"><label for="nn">Observação (opcional)</label><input id="nn"></div>
-    <div class="field" id="nrWrap" hidden><label for="nr">Responsável</label><select id="nr"></select></div>
+    <div class="field" id="nrWrap" hidden><label for="nr">Responsável</label><input id="nr" list="nrList" autocomplete="off" maxlength="80" placeholder="Quem vai fazer: escolha ou digite"><datalist id="nrList"></datalist></div>
     <div class="field" id="nhWrap" hidden><label class="chkline"><input type="checkbox" id="nh"> É um hábito ou rotina</label></div>
     <div class="field" id="nfWrap" hidden><label for="nf">Frequência</label><select id="nf"><option value="">Todo dia</option><option value="1">1 vez por semana</option><option value="2">2 vezes por semana</option><option value="3">3 vezes por semana</option><option value="4">4 vezes por semana</option><option value="5">5 vezes por semana</option><option value="6">6 vezes por semana</option></select><label for="nm" style="margin-top:8px">Meta diária em ml (opcional, para água)</label><input id="nm" type="number" min="1" max="20000" step="50" placeholder="ex.: 2700"></div>
     <div class="actions"><button type="button" class="btn" id="cancel">Cancelar</button><button type="submit" class="btn btn-primary" id="addBtn">Adicionar</button></div>
@@ -697,9 +697,12 @@ async function remove(t){try{await rpc('lv_todo_apagar',{p_id:t.id});refresh()}c
 /* nova tarefa */
 const ov=$('ov');let editId=null;
 function openEdit(t){editId=t.id;$('ne').value=t.esp;fillFrentes();$('neWrap').hidden=true;$('nhWrap').hidden=true;$('nh').checked=false;$('nfWrap').hidden=true;
-  $('nt').value=t.title;$('na').value=t.frente;$('nd').value=t.due||'';$('nn').value=t.notes||'';if(t.resp&&[...$('nr').options].some(o=>o.textContent===t.resp))$('nr').value=t.resp;
+  $('nt').value=t.title;$('na').value=t.frente;$('nd').value=t.due||'';$('nn').value=t.notes||'';$('nr').value=t.resp||'';
   $('addTitle').textContent='Editar tarefa';$('addBtn').textContent='Salvar';ov.classList.add('open');setTimeout(()=>$('nt').focus(),50)}
 function respOpts(e){const m=(e&&e.membros)||[];return m.length>1?m.concat([m.join(' e ')]):m}
+/* sugestões de responsável: membros do espaço e quem já recebeu tarefa nele (equipe de fora também) */
+function respSug(e){const s=respOpts(e).slice();if(e)tasks.forEach(t=>{if(t.esp===e.id&&t.resp&&!s.includes(t.resp))s.push(t.resp)});return s}
+const respVal=()=>$('nr').value.trim().slice(0,80);
 function fillSelects(){
   if(!HOME)return;const ne=$('ne'),cur=ne.value;ne.textContent='';
   ESP.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e===HOME&&e.tipo==='pessoal'?'Meu particular':(e.rotulo||e.nome);ne.appendChild(o)});
@@ -709,8 +712,8 @@ function fillFrentes(){
   const fr=e===HOME?orderedAreas().filter(a=>a[0][0]!=='@').map(a=>[a[0],a[1]]):(e.frentes||[]).map(f=>[f.chave,f.nome]);
   fr.forEach(([k,l])=>{const o=document.createElement('option');o.value=k;o.textContent=l;na.appendChild(o)});
   if(fr.find(f=>f[0]===cur))na.value=cur;
-  const nr=$('nr');nr.textContent='';respOpts(e).forEach(n=>{const o=document.createElement('option');o.textContent=n;nr.appendChild(o)});
-  if(respOpts(e).includes(QUEM))nr.value=QUEM;$('nrWrap').hidden=!compart(e);
+  const nl=$('nrList');nl.textContent='';respSug(e).forEach(n=>{const o=document.createElement('option');o.value=n;nl.appendChild(o)});
+  $('nr').value=respOpts(e).includes(QUEM)?QUEM:'';$('nrWrap').hidden=!compart(e);
   const podeHab=e===HOME&&HOME.tipo==='pessoal';$('nhWrap').hidden=!podeHab;if(!podeHab){$('nh').checked=false;$('nfWrap').hidden=true}}
 $('ne').addEventListener('change',fillFrentes);
 function openAdd(){if(!HOME)return;if(AMAP[view]){if(view[0]==='@'){$('ne').value=view.slice(1);fillFrentes()}else{$('ne').value=HOME.id;fillFrentes();$('na').value=view}}
@@ -722,9 +725,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAdd();closeRen
 $('add').addEventListener('submit',async e=>{e.preventDefault();const title=$('nt').value.trim();if(!title||!HOME)return;
   const esp=$('ne').value||HOME.id,frente=$('na').value,obs=$('nn').value.trim();
   try{
-    if(editId){const p={id:editId,titulo:title,frente,prazo:$('nd').value||'',obs};if(compart(espDe(esp)))p.responsavel=$('nr').value;await rpc('lv_todo_salvar',{p_tarefa:p})}
+    if(editId){const p={id:editId,titulo:title,frente,prazo:$('nd').value||'',obs};if(compart(espDe(esp))&&respVal())p.responsavel=respVal();await rpc('lv_todo_salvar',{p_tarefa:p})}
     else if($('nh').checked&&!$('nhWrap').hidden)await rpc('lv_todo_habito_salvar',{p_habito:{espaco_id:esp,titulo:title,frente,meta_semana:$('nm').value?'':($('nf').value||''),meta_ml:$('nm').value||'',obs}});
-    else await rpc('lv_todo_salvar',{p_tarefa:{espaco_id:esp,titulo:title,frente,responsavel:compart(espDe(esp))?$('nr').value:QUEM,prazo:$('nd').value||'',obs}});
+    else await rpc('lv_todo_salvar',{p_tarefa:{espaco_id:esp,titulo:title,frente,responsavel:compart(espDe(esp))?(respVal()||QUEM):QUEM,prazo:$('nd').value||'',obs}});
     closeAdd();refresh()}
   catch(err){$('status').textContent='Não consegui salvar. Tente de novo.'}});
 
@@ -792,7 +795,7 @@ function tools(){return[
   inputSchema:{type:'object',properties:{titulo:{type:'string'},frente:{type:'string',enum:AREAS.map(a=>a[0])},responsavel:{type:'string'},prazo:{type:'string',description:'AAAA-MM-DD ou vazio'},obs:{type:'string'}},required:['titulo','frente']},
   async execute(i){let k=AMAP[String(i.frente)]?String(i.frente):AREAS[0][0];let e=HOME,fr=k;
     if(k[0]==='@'){e=espDe(k.slice(1));fr=((e.frentes||[]).find(f=>f.chave==='geral')||(e.frentes||[])[0]||{chave:'geral'}).chave}
-    const resp=compart(e)&&respOpts(e).includes(String(i.responsavel))?String(i.responsavel):QUEM;
+    const r0=String(i.responsavel||'').trim();const resp=compart(e)&&r0?r0.slice(0,80):QUEM;
     const due=/^\d{4}-\d{2}-\d{2}$/.test(String(i.prazo||''))?String(i.prazo):'';
     const r=await rpc('lv_todo_salvar',{p_tarefa:{espaco_id:e.id,titulo:String(i.titulo).slice(0,200),frente:fr,responsavel:resp,prazo:due,obs:String(i.obs||'').slice(0,300)}});
     bubble('sys','✓ Tarefa adicionada: '+i.titulo);refresh();return{ok:true,id:r&&r.id}}},
@@ -811,7 +814,7 @@ function tools(){return[
     const p={id:t.id,titulo:i.titulo!=null&&String(i.titulo).trim()?String(i.titulo).trim().slice(0,200):t.title,frente:t.frente,prazo:t.due||'',obs:i.obs!=null?String(i.obs).slice(0,300):t.notes};
     if(i.prazo!=null){const d=String(i.prazo);if(d===''||/^\d{4}-\d{2}-\d{2}$/.test(d))p.prazo=d;else throw new Error('prazo deve ser AAAA-MM-DD')}
     if(i.frente!=null){const k=String(i.frente);if(t.area[0]==='@')throw new Error('tarefa de espaço compartilhado não muda de frente por aqui');if(!AMAP[k]||k[0]==='@')throw new Error('frente não existe');p.frente=k}
-    if(compart(e))p.responsavel=i.responsavel!=null&&respOpts(e).includes(String(i.responsavel))?String(i.responsavel):t.resp;
+    if(compart(e))p.responsavel=i.responsavel!=null&&String(i.responsavel).trim()?String(i.responsavel).trim().slice(0,80):t.resp;
     await rpc('lv_todo_salvar',{p_tarefa:p});bubble('sys','✓ Alterada: '+p.titulo);refresh();return{ok:true}}},
  {name:'apagar_tarefa',description:'Apaga de vez uma tarefa pelo id. Só quando a pessoa pedir para apagar, excluir ou remover.',
   inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
