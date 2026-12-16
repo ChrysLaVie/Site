@@ -311,11 +311,16 @@ footer p a { color:inherit; text-decoration:none; }
 .depo-marquee-wrap { margin-top:1rem; }
 .depoimento-texto { line-height:1.55; }
 .tracos { margin-bottom:0; }
+.constr-destaque { grid-column:1 / -1; background:var(--dark); border-color:var(--dark); }
+.constr-destaque h3, .constr-destaque .c-nome { color:#F2F1ED; }
+.constr-destaque .c-desc { color:rgba(242,241,237,0.82); }
+.constr-destaque ul { display:grid; grid-template-columns:1fr 1fr; gap:0 2.5rem; }
+.constr-destaque li { border-top-color:rgba(242,241,237,0.2); }
 @media (max-width:1100px) { .constr-grid { grid-template-columns:1fr 1fr; } }
 @media (max-width:960px) { .duas { gap:3rem; } .comp-grid { grid-template-columns:1fr 1fr; } }
 @media (max-width:700px) {
   :root { --section-pad:4rem 6vw; }
-  .constr-grid, .comp-grid { grid-template-columns:1fr; }
+  .constr-grid, .comp-grid, .constr-destaque ul { grid-template-columns:1fr; }
   .cli-marquee-track .portfolio-card { width:280px; flex-basis:280px; margin-right:1rem; }
   .depo-marquee-track .depoimento-card { width:300px; flex-basis:300px; }
 }
@@ -374,6 +379,7 @@ footer p a { color:inherit; text-decoration:none; }
   <span class="eyebrow">Sistemas e projetos · 2026</span>
   <h2 class="section-title">O que construí <em>neste ano</em></h2>
   <div class="constr-grid">
+    <div class="constr constr-destaque"><h3>Setor público · CMTC</h3><ul><li><span class="c-nome">Painel de Indicadores da Fiscalização</span><span class="c-desc">acompanhamento de Indicadores, metas e plano de ação da Diretoria de Fiscalização</span></li><li><span class="c-nome">Painel da Ouvidoria</span><span class="c-desc">acompanhamento das manifestações recebidas, em apoio às gerências da Diretoria</span></li></ul></div>
     <div class="constr"><h3>Sites e portfólios</h3><ul><li><span class="c-nome"><a href="/">Site da La Vie Consultoria</a></span><span class="c-desc">serviços, clientes e vagas</span></li><li><span class="c-nome">Portfólio profissional</span><span class="c-desc">esta página</span></li><li><span class="c-nome"><a href="/empresas/">Página para empresas</a></span><span class="c-desc">apresentação do atendimento</span></li><li><span class="c-nome">Site para médico</span><span class="c-desc">página profissional com currículo</span></li><li><span class="c-nome">Guia para o agronegócio</span><span class="c-desc">uso do piloto automático no trator</span></li></ul></div>
     <div class="constr"><h3>Recrutamento e Seleção</h3><ul><li><span class="c-nome">Sistema de R&amp;S</span><span class="c-desc">funil, área do cliente, banco de talentos e relatórios</span></li><li><span class="c-nome"><a href="/vagas/">Site de vagas</a></span><span class="c-desc">vagas abertas e cadastro do candidato</span></li><li><span class="c-nome">Agendamento on-line</span><span class="c-desc">o candidato escolhe o horário da entrevista</span></li><li><span class="c-nome">Solicitação de vaga</span><span class="c-desc">pedido feito pelo próprio cliente</span></li><li><span class="c-nome">Pesquisa de satisfação</span><span class="c-desc">avaliação do atendimento</span></li></ul></div>
     <div class="constr"><h3>Gestão e finanças</h3><ul><li><span class="c-nome">Área Comercial (CRM)</span><span class="c-desc">clientes, funil, propostas e materiais</span></li><li><span class="c-nome">CRM para estética</span><span class="c-desc">clínicas e studios, em desenvolvimento</span></li><li><span class="c-nome">finn.</span><span class="c-desc">receitas, contas e comprovantes</span></li><li><span class="c-nome">To Do List</span><span class="c-desc">tarefas, hábitos e agenda</span></li></ul></div>
