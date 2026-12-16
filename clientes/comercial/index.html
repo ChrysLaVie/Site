@@ -274,6 +274,8 @@ function pl(n, um, varios){ return n+' '+(n===1?um:varios); }
 function vazio(v){ const s=(v==null?'':String(v)).trim(); return s===''?null:s; }
 function opts(lista, sel, vazioTxt){ return (vazioTxt!=null?'<option value="">'+esc(vazioTxt)+'</option>':'') + lista.map(o => { const k=Array.isArray(o)?o[0]:o, t=Array.isArray(o)?o[1]:o; return '<option value="'+esc(k)+'"'+(String(sel==null?'':sel)===String(k)?' selected':'')+'>'+esc(t)+'</option>'; }).join(''); }
 function conta(id){ return S.contas.find(c => c.id===id); }
+// Conta oculta sai também de Hoje, Funil e Propostas. Continua no cadastro, em Contas > Mostrar ocultas.
+function visivel(x){ const c=conta(x.conta_id); return !(c && c.oculta); }
 function contaNome(id){ const c=conta(id); return c ? c.nome : '(conta removida)'; }
 function link(url){ if(!url) return ''; const u=String(url).trim(); return /^https?:\/\//i.test(u) ? u : ''; }
 function aviso(txt, erro){ const r=$('msg-root'); r.innerHTML='<div class="msg'+(erro?' err':'')+'" role="status">'+esc(txt)+'</div>'; clearTimeout(aviso._t); aviso._t=setTimeout(()=>{ r.innerHTML=''; }, erro?6000:2600); }
@@ -326,7 +328,7 @@ function trocar(lista, linha){ const i=lista.findIndex(x => x.id===linha.id); if
 async function recarregarAtividades(){ const r = await sb.from('crm_atividades').select('*').order('em',{ascending:false}).limit(1000); if(!r.error) S.atividades = r.data||[]; }
 
 // ── navegação ───────────────────────────────────────────────────────────────
-function pendenciasHoje(){ const h=hojeISO(); return S.opps.filter(o => oppAberta(o) && o.proxima_acao_em && o.proxima_acao_em<=h).length; }
+function pendenciasHoje(){ const h=hojeISO(); return S.opps.filter(o => visivel(o) && oppAberta(o) && o.proxima_acao_em && o.proxima_acao_em<=h).length; }
 function render(){
   const n = pendenciasHoje();
   $('tabs').innerHTML = ABAS.map(a => '<button class="tab'+(S.aba===a[0]?' on':'')+'" data-act="aba" data-id="'+a[0]+'">'+a[1]+(a[0]==='hoje'&&n?'<span class="n">'+n+'</span>':'')+'</button>').join('');
@@ -340,13 +342,13 @@ function itemOpp(o, extra){
   return '<div class="item" data-act="opp" data-id="'+o.id+'"><div><div class="t">'+esc(o.titulo)+'</div><div class="m">'+esc(contaNome(o.conta_id))+(o.proxima_acao?' · '+esc(o.proxima_acao):'')+'</div></div><div class="r">'+(extra||'')+'</div></div>';
 }
 function vHoje(){
-  const h = hojeISO(), abertas = S.opps.filter(oppAberta);
+  const h = hojeISO(), abertas = S.opps.filter(o => visivel(o) && oppAberta(o));
   const total = abertas.reduce((s,o) => s+(Number(o.valor)||0), 0), mensal = abertas.reduce((s,o) => s+(Number(o.valor_mensal)||0), 0);
   const atras = abertas.filter(o => o.proxima_acao_em && o.proxima_acao_em<=h).sort((a,b) => a.proxima_acao_em.localeCompare(b.proxima_acao_em));
   const prox = abertas.filter(o => o.proxima_acao_em && o.proxima_acao_em>h && o.proxima_acao_em<=somaDias(h,7)).sort((a,b) => a.proxima_acao_em.localeCompare(b.proxima_acao_em));
   const semAcao = abertas.filter(o => !o.proxima_acao_em);
-  const props = S.propostas.filter(p => PROP_ABERTA.includes(p.status)).sort((a,b) => String(a.enviada_em||'').localeCompare(String(b.enviada_em||'')));
-  const conferir = S.propostas.filter(p => p.conferir || p.status==='a_confirmar').length + S.contas.filter(c => c.conferir && !c.oculta).length;
+  const props = S.propostas.filter(p => visivel(p) && PROP_ABERTA.includes(p.status)).sort((a,b) => String(a.enviada_em||'').localeCompare(String(b.enviada_em||'')));
+  const conferir = S.propostas.filter(p => visivel(p) && (p.conferir || p.status==='a_confirmar')).length + S.contas.filter(c => c.conferir && !c.oculta).length;
   const ativos = S.contas.filter(c => c.situacao==='cliente_ativo' && !c.oculta).length;
   const d = new Date();
   return '<div class="head"><div><div class="eyebrow">'+esc(d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))+'</div><div class="h1">O que pede <em>retorno</em> hoje</div></div></div><span class="filete"></span>'
@@ -381,7 +383,7 @@ function cardOpp(o){
 }
 function vFunil(){
   const f=S.f.funil, q=f.q.toLowerCase();
-  const lista = S.opps.filter(o => !q || (o.titulo+' '+contaNome(o.conta_id)).toLowerCase().includes(q));
+  const lista = S.opps.filter(o => visivel(o) && (!q || (o.titulo+' '+contaNome(o.conta_id)).toLowerCase().includes(q)));
   const etapas = ETAPAS.filter(e => f.fechadas || ETAPAS_ABERTAS.includes(e[0]));
   return '<div class="head"><div><div class="h1">Funil de <em>vendas</em></div><div class="sub">Arraste o cartão para mudar de etapa, ou abra para editar.</div></div><button class="btn" data-act="novo-lead">Nova oportunidade</button></div><span class="filete"></span>'
   + '<div class="tools"><input class="inp" id="f-funil-q" placeholder="Buscar por cliente ou oportunidade" value="'+esc(f.q)+'" data-in="funil.q"><label class="chk" style="margin:0"><input type="checkbox" data-in="funil.fechadas" '+(f.fechadas?'checked':'')+'>Mostrar ganhas e perdidas</label></div>'
@@ -434,7 +436,7 @@ function fecharConta(){ S.drawer=null; $('drawer-root').innerHTML=''; }
 // ── PROPOSTAS ───────────────────────────────────────────────────────────────
 function vPropostas(){
   const f=S.f.propostas, q=f.q.toLowerCase();
-  const lista = S.propostas.filter(p => (f.status==='' || (f.status==='abertas' ? ['rascunho','enviada','em_analise','a_confirmar'].includes(p.status) : p.status===f.status))
+  const lista = S.propostas.filter(p => visivel(p) && (f.status==='' || (f.status==='abertas' ? ['rascunho','enviada','em_analise','a_confirmar'].includes(p.status) : p.status===f.status))
     && (!q || (p.titulo+' '+contaNome(p.conta_id)+' '+(p.destinatario||'')).toLowerCase().includes(q)));
   return '<div class="head"><div><div class="h1">Propostas <em>enviadas</em></div><div class="sub">O que foi enviado, para quem, quando e em que pé está.</div></div><button class="btn" data-act="prop-nova">Nova proposta</button></div><span class="filete"></span>'
   + '<div class="tools"><input class="inp" placeholder="Buscar por cliente ou proposta" value="'+esc(f.q)+'" data-in="propostas.q"><select class="sel" data-in="propostas.status">'+opts([['abertas','Em aberto e a confirmar']].concat(STATUS_PROP),f.status,'Todas')+'</select></div>'
