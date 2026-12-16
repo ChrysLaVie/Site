@@ -249,15 +249,15 @@ const PUBLICOS = [['pj','Empresas'],['pf','Pessoas'],['ambos','Empresas e pessoa
 const STATUS_PROD = [['ativo','Ativo'],['em_formatacao','Em formatação'],['inativo','Inativo']];
 const TIPOS_ATIV = [['nota','Anotação'],['contato','Contato'],['reuniao','Reunião']];
 const ORIGENS = ['Indicação','WhatsApp','Site (formulário de empresas)','Teste Vocacional','Instagram','LinkedIn','Grupo de vagas','Cliente atual','Parceiro','Evento','Outro'];
-const ABAS = [['hoje','Hoje'],['funil','Funil'],['contas','Contas'],['propostas','Propostas'],['catalogo','Catálogo'],['materiais','Materiais'],['canais','Canais']];
+const ABAS = [['hoje','Hoje'],['funil','Funil'],['contas','Contas'],['candidatos','Candidatos'],['propostas','Propostas'],['catalogo','Catálogo'],['materiais','Materiais'],['canais','Canais']];
 const PROD_CANAL = [['nenhum','Só vagas'],['pj','Produtos para empresas'],['pf','Produtos para pessoas'],['ambos','Produtos para empresas e pessoas']];
 const PROD_CANAL_CHIP = {nenhum:'o', pj:'', pf:'b', ambos:'a'};
 const CANAIS = ['WhatsApp','Instagram','LinkedIn','Facebook','Telegram','E-mail','Site','Outro'];
 const TIPOS_MAT = [['arte','Arte'],['video','Vídeo'],['texto','Texto'],['documento','Documento']];
 const BUCKET_MAT = 'crm-materiais';
 
-const S = { aba:'hoje', perfil:null, contas:[], contatos:[], produtos:[], opps:[], itens:[], propostas:[], atividades:[], pagamentos:[], materiais:[], urls:{}, canais:[],
-            f:{ contas:{q:'',sit:'',tipo:'',ocultas:false}, propostas:{q:'',status:'abertas'}, funil:{q:'',fechadas:false}, cat:{linha:'',status:''}, mat:{q:'',canal:'',arquivados:false}, canais:{uso:'',inativos:false} } };
+const S = { aba:'hoje', perfil:null, contas:[], contatos:[], produtos:[], opps:[], itens:[], propostas:[], atividades:[], pagamentos:[], materiais:[], urls:{}, canais:[], cands:null, candsCarga:false,
+            f:{ cand:{q:'',area:'',sit:'livre',ate:100},  contas:{q:'',sit:'',tipo:'',ocultas:false}, propostas:{q:'',status:'abertas'}, funil:{q:'',fechadas:false}, cat:{linha:'',status:''}, mat:{q:'',canal:'',arquivados:false}, canais:{uso:'',inativos:false} } };
 
 // ── utilidades ──────────────────────────────────────────────────────────────
 const $ = id => document.getElementById(id);
@@ -332,7 +332,7 @@ function pendenciasHoje(){ const h=hojeISO(); return S.opps.filter(o => visivel(
 function render(){
   const n = pendenciasHoje();
   $('tabs').innerHTML = ABAS.map(a => '<button class="tab'+(S.aba===a[0]?' on':'')+'" data-act="aba" data-id="'+a[0]+'">'+a[1]+(a[0]==='hoje'&&n?'<span class="n">'+n+'</span>':'')+'</button>').join('');
-  const v = {hoje:vHoje, funil:vFunil, contas:vContas, propostas:vPropostas, catalogo:vCatalogo, materiais:vMateriais, canais:vCanais}[S.aba];
+  const v = {hoje:vHoje, funil:vFunil, contas:vContas, candidatos:vCandidatos, propostas:vPropostas, catalogo:vCatalogo, materiais:vMateriais, canais:vCanais}[S.aba];
   $('view').innerHTML = v();
   if(S.drawer) abrirConta(S.drawer, true);
 }
@@ -432,6 +432,87 @@ function abrirConta(id, manter){
   root.innerHTML = html; if(sc) root.querySelector('.drawer').scrollTop = sc;
 }
 function fecharConta(){ S.drawer=null; $('drawer-root').innerHTML=''; }
+
+// ── CANDIDATOS ──────────────────────────────────────────────────────────────
+// Lê o cadastro do R&S direto, sem copiar. Só vira conta quem demonstrou interesse em um serviço.
+const CAND_SIT = [['livre','Fora de seleção'],['avancou','Fora de seleção, com entrevista ou aprovação'],['selecao','Em seleção agora'],['crm','Já no CRM'],['','Todos']];
+const CAND_AVANCOU = ['entrevista_rh','entrevista_gestor','vivencia','aprovacao','admissao'];
+function foneNum(t){ let d=String(t||'').replace(/\D/g,''); if(d.length>11 && d.slice(0,2)==='55') d=d.slice(2); return d; }
+async function lerTudo(tabela, cols){
+  const out=[]; const n=1000;
+  for(let i=0;;i+=n){ const r = await sb.from(tabela).select(cols).order('id',{ascending:true}).range(i,i+n-1); if(r.error) throw r.error; out.push(...(r.data||[])); if(!r.data || r.data.length<n) return out; }
+}
+async function carregarCands(){
+  if(S.candsCarga) return; S.candsCarga = true;
+  try{
+    const [cs, vs] = await Promise.all([lerTudo('candidatos','id,nome,email,telefone,vaga_id,etapa,data_entrada,empresa_id'), lerTudo('vagas','id,titulo,setor,status')]);
+    const vaga = new Map(vs.map(v => [v.id, v])), g = new Map();
+    cs.forEach(c => {
+      if(c.empresa_id==='lixeira' || /\bteste\b/i.test(c.nome||'')) return;
+      const em=String(c.email||'').trim().toLowerCase(), fo=foneNum(c.telefone), k=em||fo; if(!k) return;
+      let x=g.get(k); if(!x){ x={id:c.id,nome:c.nome,email:em,fone:c.telefone||'',area:'',vagas:[],ultima:'',selecao:false,avancou:false}; g.set(k,x); }
+      const v=vaga.get(c.vaga_id), banco=String(c.vaga_id||'').slice(0,3)==='bt-';
+      if(banco && v && !x.area) x.area = v.setor || '';
+      if(!banco && v && !x.vagas.includes(v.titulo)) x.vagas.push(v.titulo);
+      if(!x.fone && c.telefone) x.fone = c.telefone;
+      if(String(c.data_entrada||'')>x.ultima){ x.ultima=String(c.data_entrada); if(c.nome) x.nome=c.nome; }
+      if(CAND_AVANCOU.includes(c.etapa)) x.avancou = true;
+      if(!banco && v && ['aberta','pausada'].includes(v.status) && !['reprovado','desistiu'].includes(c.etapa)) x.selecao = true;
+    });
+    S.cands = [...g.values()].sort((a,b) => b.ultima.localeCompare(a.ultima));
+  }catch(e){ console.error('[CRM] candidatos', e); S.cands = []; aviso('Não foi possível carregar os candidatos. '+((e&&e.message)||''), true); }
+  S.candsCarga = false;
+  if(S.aba==='candidatos') render();
+}
+function mapaCrm(){ const m=new Map(); S.contatos.forEach(k => { const e=String(k.email||'').trim().toLowerCase(), f=foneNum(k.telefone); if(e) m.set(e,k.conta_id); if(f) m.set(f,k.conta_id); }); return m; }
+function candConta(x, m){ return (x.email && m.get(x.email)) || (foneNum(x.fone) && m.get(foneNum(x.fone))) || null; }
+function vCandidatos(){
+  const topo = '<div class="head"><div><div class="h1">Candidatos como <em>clientes</em></div><div class="sub">Serviços de carreira e contábeis para pessoa física. A lista vem do sistema de R&amp;S.</div></div></div><span class="filete"></span>';
+  if(!S.cands){ carregarCands(); return topo+'<div class="card empty" style="border:1px solid var(--border)">Carregando os candidatos...</div>'; }
+  const f=S.f.cand, q=f.q.trim().toLowerCase(), m=mapaCrm();
+  const todos = S.cands.map(x => ({x:x, cid:candConta(x,m)}));
+  const passa = { livre:i => !i.x.selecao && !i.cid, avancou:i => !i.x.selecao && !i.cid && i.x.avancou, selecao:i => i.x.selecao, crm:i => !!i.cid };
+  const lista = todos.filter(i => (!f.sit || passa[f.sit](i)) && (!f.area || i.x.area===f.area) && (!q || (i.x.nome+' '+i.x.email+' '+i.x.area+' '+i.x.vagas.join(' ')).toLowerCase().includes(q)));
+  const areas = [...new Set(S.cands.map(x => x.area).filter(Boolean))].sort((a,b) => a.localeCompare(b,'pt-BR'));
+  return topo
+  + '<p class="help" style="margin-top:0">O cadastro foi autorizado para processo seletivo e banco de talentos. Leve para o CRM só quem pediu ou aceitou conhecer um serviço. Quem está em seleção fica travado até o processo terminar.</p>'
+  + '<div class="tools"><input class="inp" placeholder="Buscar por nome, área ou vaga" value="'+esc(f.q)+'" data-in="cand.q"><select class="sel" data-in="cand.sit">'+opts(CAND_SIT,f.sit)+'</select><select class="sel" data-in="cand.area">'+opts(areas,f.area,'Todas as áreas')+'</select><span class="sub" style="margin:0">'+pl(lista.length,'pessoa','pessoas')+'</span></div>'
+  + '<div class="card tbl-w"><table><thead><tr><th>Pessoa</th><th>Área ou vaga</th><th>Último cadastro</th><th>Situação</th><th></th></tr></thead><tbody>'
+  + (lista.slice(0,f.ate).map(i => { const x=i.x;
+      return '<tr><td><div class="t">'+esc(x.nome)+'</div><div class="m">'+esc([x.fone,x.email].filter(Boolean).join(' · '))+'</div></td><td>'+esc(x.area||x.vagas[0]||'')+'</td><td class="m">'+fmtData(x.ultima)+'</td><td>'
+      + (i.cid?'<span class="chip g">No CRM</span>':x.selecao?'<span class="chip a">Em seleção</span>':x.avancou?'<span class="chip b">Teve entrevista</span>':'<span class="chip o">Fora de seleção</span>')+'</td><td style="text-align:right">'
+      + (i.cid?'<button class="btn sm ghost" data-act="conta" data-id="'+i.cid+'">Abrir conta</button>':x.selecao?'':'<button class="btn sm" data-act="cand-levar" data-id="'+esc(x.id)+'">Levar para o CRM</button>')+'</td></tr>'; }).join('')
+     || '<tr><td colspan="5" class="m">Ninguém neste filtro.</td></tr>')
+  + '</tbody></table></div>'
+  + (lista.length>f.ate ? '<div style="text-align:center;margin-top:16px"><button class="btn ghost" data-act="cand-mais">Mostrar mais 100</button></div>' : '');
+}
+function mCand(id){
+  const x=(S.cands||[]).find(c => c.id===id); if(!x || x.selecao) return;
+  const ps=S.produtos.filter(p => p.status!=='inativo' && ['pf','ambos'].includes(p.publico));
+  modal('Levar para o CRM',
+    '<p style="margin-bottom:14px"><b>'+esc(x.nome)+'</b><br><span class="sub">'+esc([x.area||x.vagas[0],x.fone,x.email].filter(Boolean).join(' · '))+'</span></p>'
+    +F('Serviço de interesse','<select class="sel" id="cd-prod">'+opts(ps.map(p => [p.id,p.nome]),'','Escolha o serviço')+'</select>')
+    +F('Como a pessoa demonstrou interesse','<input class="inp" id="cd-int" placeholder="Ex.: pediu ajuda com o currículo no WhatsApp">')
+    +'<div class="row2">'+F('Próxima ação','<input class="inp" id="cd-acao" value="Conversar sobre o serviço">')+F('Quando','<input class="inp" type="date" id="cd-em" value="'+somaDias(hojeISO(),1)+'">')+'</div>',
+    { rotulo:'Levar para o CRM', salvar: async () => {
+        const p=ps.find(y => y.id===val('cd-prod')), it=vazio(val('cd-int'));
+        if(!p){ aviso('Escolha o serviço.', true); return false; }
+        if(!it){ aviso('Registre como a pessoa demonstrou interesse.', true); return false; }
+        if(candConta(x, mapaCrm())){ aviso('Esta pessoa já está no CRM.', true); return false; }
+        const rc = await sb.from('crm_contas').insert({nome:x.nome, tipo:'pf', situacao:'lead', origem:'Candidato da La Vie', segmento:x.area||null, obs:'Interesse: '+it}).select().single();
+        if(falhou(rc,'criar a conta')) return false;
+        trocar(S.contas, rc.data); S.contas.sort((a,b) => a.nome.localeCompare(b.nome,'pt-BR')); S.drawer = rc.data.id;
+        const rk = await sb.from('crm_contatos').insert({conta_id:rc.data.id, nome:x.nome, telefone:vazio(x.fone), email:vazio(x.email), decisor:true}).select().single();
+        if(falhou(rk,'salvar o contato. A conta foi criada: complete por ela')) return;
+        trocar(S.contatos, rk.data);
+        const ro = await sb.from('crm_oportunidades').insert({conta_id:rc.data.id, contato_id:rk.data.id, titulo:p.nome, etapa:'lead', origem:'Candidato da La Vie', proxima_acao:vazio(val('cd-acao')), proxima_acao_em:vazio(val('cd-em'))}).select().single();
+        if(falhou(ro,'criar a oportunidade. A conta foi criada: complete por ela')) return;
+        trocar(S.opps, ro.data);
+        const ri = await sb.from('crm_oportunidade_itens').insert([{oportunidade_id:ro.data.id, produto_id:p.id, valor:null}]).select();
+        if(!falhou(ri,'ligar o serviço à oportunidade')) S.itens = S.itens.concat(ri.data||[]);
+        await recarregarAtividades(); if(!ri.error) aviso('Pessoa no CRM, com a oportunidade aberta.');
+      } });
+}
 
 // ── PROPOSTAS ───────────────────────────────────────────────────────────────
 function vPropostas(){
@@ -774,6 +855,8 @@ document.addEventListener('click', async ev => {
     case 'novo-lead': mOpp(); break;
     case 'ver-conferir': S.aba='propostas'; S.f.propostas.status='a_confirmar'; render(); break;
     case 'conta': abrirConta(id); break;
+    case 'cand-levar': mCand(id); break;
+    case 'cand-mais': S.f.cand.ate += 100; render(); break;
     case 'conta-fechar': fecharConta(); break;
     case 'conta-nova': mConta(); break;
     case 'conta-editar': mConta(id); break;

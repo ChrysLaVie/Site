@@ -6,6 +6,7 @@
   const d = (n) => { const x=new Date(); x.setDate(x.getDate()+n); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
   const T = window.__DB__ = { profiles:[{id:'u1',nome:'Chrys',nome_completo:'Chrysthyan Kelly',role:(window.__ROLE__||'lavie_master'),ativo:true}],
     crm_contas:[], crm_contatos:[], crm_produtos:[], crm_oportunidades:[], crm_oportunidade_itens:[], crm_propostas:[], crm_atividades:[], crm_canais:[{id:'k1',nome:'Indeed',grupo:'Portais de emprego',divulga_vagas:true,produtos:'nenhum',ativo:true,ordem:10},{id:'k2',nome:'Página da La Vie',grupo:'LinkedIn',link_url:'https://www.linkedin.com/company/lavieconsultoria/',descricao:'Publicação de cada vaga.',divulga_vagas:true,produtos:'ambos',ativo:true,ordem:20},{id:'k3',nome:'Canal de vagas',grupo:'WhatsApp e Telegram',divulga_vagas:true,produtos:'pf',ativo:true,ordem:30},{id:'k4',nome:'Grupos de networking',grupo:'WhatsApp e Telegram',divulga_vagas:false,produtos:'pj',ativo:true,ordem:40}], crm_materiais:[{id:'m-1',titulo:'Apresentação para empresários',tipo:'arte',canal:'WhatsApp',publico:'pj',objetivo:'Grupos de networking',legenda:'Olá, pessoal.\nSou a Chrys.',link_url:'http://127.0.0.1:8765/logo.png',arquivo_nome:'arte.png',usos:[],arquivado:false,criado_em:'2026-11-18T16:00:00Z'}],
+    candidatos:[], vagas:[],
     pagamentos:[{empresa_id:'modelo',status:'pago',valor:1000},{empresa_id:'modelo',status:'pendente',valor:500}] };
   const c1={id:uid(),tipo:'pj',nome:'Faculdade Modelo',situacao:'cliente_ativo',empresa_id:'modelo',segmento:'Educação',cidade:'Goiânia',uf:'GO',oculta:false,conferir:false,obs:'Linha 1\nLinha 2'};
   const c2={id:uid(),tipo:'pj',nome:'Cartão Exemplo <script>alert(1)</script>',situacao:'lead',oculta:false,conferir:true};
@@ -29,6 +30,7 @@
   Q.prototype.select=function(){ if(this.op==='select') this.op='select'; else this.ret=true; return this; };
   Q.prototype.order=function(c,o){ this.ord=[c,!o||o.ascending!==false]; return this; };
   Q.prototype.limit=function(){ return this; };
+  Q.prototype.range=function(a,b){ this.rg=[a,b]; return this; };
   Q.prototype.eq=function(c,v){ this.filters.push([c,v]); return this; };
   Q.prototype.insert=function(v){ this.op='insert'; this.v=v; return this; };
   Q.prototype.update=function(v){ this.op='update'; this.v=v; return this; };
@@ -40,7 +42,7 @@
     if(window.__FAIL__ && window.__FAIL__===this.t+':'+this.op) return {data:null,error:{message:'falha simulada'}};
     const m=r=>this.filters.every(f=>r[f[0]]===f[1]);
     let out;
-    if(this.op==='select'){ out=tab.filter(m).slice(); if(this.ord){ const [c,a]=this.ord; out.sort((x,y)=>(String(x[c]??'')<String(y[c]??'')?-1:1)*(a?1:-1)); } }
+    if(this.op==='select'){ out=tab.filter(m).slice(); if(this.ord){ const [c,a]=this.ord; out.sort((x,y)=>(String(x[c]??'')<String(y[c]??'')?-1:1)*(a?1:-1)); } if(this.rg) out=out.slice(this.rg[0],this.rg[1]+1); }
     else if(this.op==='insert'){ const arr=Array.isArray(this.v)?this.v:[this.v]; out=arr.map(v=>Object.assign({id:uid(),criado_em:now(),oculta:false,conferir:false,ativo:true},v)); tab.push(...out);
       if(this.t==='crm_oportunidades') out.forEach(o=>T.crm_atividades.push({id:uid(),conta_id:o.conta_id,oportunidade_id:o.id,tipo:'etapa',texto:'Oportunidade criada: '+o.titulo,em:now()}));
       if(this.t==='crm_atividades') out.forEach(o=>{ o.em=o.em||now(); }); }
