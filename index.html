@@ -900,14 +900,9 @@ nav.scrolled .nav-logo img { height:58px; }
 footer p { font-size:0.85rem; }
 .footer-links a { font-size:0.82rem; }
 .eyebrow, .hero-eyebrow { font-size:0.78rem; }
-#hero { min-height:auto; padding:calc(110px + 4rem) max(2rem, calc((100vw - 1240px) / 2)) 4rem; display:grid; grid-template-columns:1.1fr 0.9fr; gap:4rem; align-items:center; }
-.hero-left { padding:0; max-width:none; }
-.hero-title { font-size:clamp(3.2rem,6vw,6.4rem); }
 .hero-sub { font-size:1.15rem; max-width:520px; }
 .btn-primary { font-size:0.85rem; padding:1rem 2.2rem; }
 .btn-ghost { font-size:0.95rem; }
-.hero-foto { height:min(560px, 70vh); border-radius:var(--radius); overflow:hidden; opacity:0; animation:fadeUp 1s 0.6s forwards; }
-.hero-foto img { width:100%; height:100%; object-fit:cover; object-position:50% 30%; display:block; }
 .solucao-grid { gap:4rem; }
 #quem-somos p, .servico-intro p { font-size:1.05rem; }
 .mvv-card h4 { font-size:1.45rem; }
@@ -922,7 +917,6 @@ footer p { font-size:0.85rem; }
 .portfolio-setor { font-size:0.72rem; }
 .portfolio-card-body h3 { font-size:1.3rem; }
 .portfolio-card-body p { font-size:0.95rem; }
-.portfolio-grid > .portfolio-card:last-child:nth-child(3n+1) { grid-column:2; }
 .equipe-role, .equipe-tag { font-size:0.76rem; }
 .equipe-bio { font-size:0.98rem; }
 .depoimento-texto { font-size:1.25rem; }
@@ -937,13 +931,10 @@ footer p { font-size:0.85rem; }
 .vaga-link { font-size:0.8rem; }
 .galeria-cap { font-size:0.76rem; }
 @media (max-width:960px) {
-  #hero { grid-template-columns:1fr; gap:2.5rem; padding:calc(100px + 2.5rem) 6vw 3rem; }
-  .hero-foto { height:340px; }
   .tab-panel.active > :first-child { position:static; }
-  .portfolio-grid > .portfolio-card:last-child:nth-child(3n+1) { grid-column:auto; }
   .nav-logo img, nav.scrolled .nav-logo img { height:60px; }
 }
-@media (max-width:600px) { :root { --section-pad: 4rem 6vw; } .hero-foto { height:280px; } }
+@media (max-width:600px) { :root { --section-pad: 4rem 6vw; } }
 .nav-logo { gap:0.9rem; }
 .nav-logo img { height:64px; }
 nav.scrolled .nav-logo img { height:52px; }
@@ -952,6 +943,19 @@ nav.scrolled .nav-logo img { height:52px; }
 .nav-marca-sub { font-size:0.62rem; letter-spacing:0.28em; text-transform:uppercase; color:rgba(242,241,237,0.7); margin-top:0.4rem; }
 @media (min-width:961px) and (max-width:1200px) { .nav-marca-sub { display:none; } .nav-marca-nome { font-size:1.4rem; } }
 @media (max-width:960px) { .nav-logo img, nav.scrolled .nav-logo img { height:50px; } .nav-marca-nome { font-size:1.45rem; } .nav-marca-sub { font-size:0.56rem; } }
+.cli-marquee-wrap { overflow:hidden; padding:0.5rem 0;
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.cli-marquee-track { display:flex; align-items:stretch; width:max-content; animation:marquee-scroll 90s linear infinite; }
+.cli-marquee-wrap:hover .cli-marquee-track, .cli-marquee-wrap:focus-within .cli-marquee-track { animation-play-state:paused; }
+.cli-marquee-track .portfolio-card { width:340px; flex:0 0 340px; margin-right:1.5rem; display:flex; flex-direction:column; }
+.cli-marquee-track .portfolio-card:hover { transform:none; }
+@media (max-width:480px) { .cli-marquee-track .portfolio-card { width:280px; flex-basis:280px; margin-right:1rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .cli-marquee-wrap { overflow-x:auto; -webkit-mask-image:none; mask-image:none; }
+  .cli-marquee-track { animation:none; }
+  .cli-marquee-track .cli-dup { display:none; }
+}
 </style>
 
 <!-- Dados Estruturados JSON-LD -->
@@ -1022,7 +1026,6 @@ nav.scrolled .nav-logo img { height:52px; }
       <a href="#quem-somos" class="btn-ghost">Conheça a La Vie →</a>
     </div>
   </div>
-  <div class="hero-foto"><img src="galeria-2.jpg" alt="Equipe da La Vie com cliente" loading="eager"></div>
   </section>
 
 <!-- MARQUEE DE LOGOS -->
@@ -1218,7 +1221,8 @@ nav.scrolled .nav-logo img { height:52px; }
     <h2 class="section-title">Empresas que <em>transformamos</em></h2>
     <p style="color:var(--muted);max-width:500px;font-size:0.95rem;line-height:1.8;margin-bottom:3rem;font-weight:300;">Empresas de diferentes setores que estruturamos, transformamos e acompanhamos do diagnóstico à execução.</p>
   </div>
-  <div class="portfolio-grid reveal">
+  <div class="cli-marquee-wrap reveal">
+  <div class="cli-marquee-track">
     <div class="portfolio-card">
       <div class="portfolio-logo-wrap"><img src="unicambury.png" alt="UniCambury" style="max-height:50px;max-width:140px;object-fit:contain;"></div>
       <div class="portfolio-card-body">
@@ -1301,6 +1305,89 @@ nav.scrolled .nav-logo img { height:52px; }
         </div>
       </div>
     </div>
+    <div class="portfolio-card cli-dup" aria-hidden="true">
+      <div class="portfolio-logo-wrap"><img src="unicambury.png" alt="UniCambury" style="max-height:50px;max-width:140px;object-fit:contain;"></div>
+      <div class="portfolio-card-body">
+        <span class="portfolio-setor">Educação</span>
+        <h3>UniCambury</h3>
+        <p>Parceria contínua em recrutamento e seleção para vagas estratégicas e operacionais, com triagem técnica, avaliação comportamental e entrevistas estruturadas, mantendo o mesmo rigor em todas as etapas do processo.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1rem;">
+          <span class="equipe-tag">Recrutamento e Seleção</span>
+          <span class="equipe-tag">Parceria contínua</span>
+        </div>
+      </div>
+    </div>
+    <div class="portfolio-card cli-dup" aria-hidden="true">
+      <div class="portfolio-logo-wrap"><img src="grupo-mattos.png" alt="Grupo Mattos" style="max-height:50px;max-width:140px;object-fit:contain;"></div>
+      <div class="portfolio-card-body"><span class="portfolio-setor">Alimentos</span><h3>Grupo Mattos</h3><p>Gestão de Departamento Pessoal, folha de pagamento, férias, 13º salário e rotinas trabalhistas, aliada à gestão financeira e administrativa do setor imobiliário.</p></div>
+    </div>
+    <div class="portfolio-card cli-dup" aria-hidden="true">
+      <div class="portfolio-logo-wrap"><img src="unimed-goiania.png" alt="Corretora Unimed Goiânia" style="max-height:50px;max-width:140px;object-fit:contain;"></div>
+      <div class="portfolio-card-body"><span class="portfolio-setor">Seguros e Saúde</span><h3>Corretora Unimed Goiânia</h3><p>Gestão comercial de seguros e fundos previdenciários: carteira de clientes, equipe de renovação, auditoria de processos e desenvolvimento de estratégias de vendas.</p></div>
+    </div>
+    <div class="portfolio-card cli-dup" aria-hidden="true">
+      <div class="portfolio-logo-wrap"><img src="tcl-transportes.png" alt="TCL Transportes e Logística" style="max-height:50px;max-width:140px;object-fit:contain;"></div>
+      <div class="portfolio-card-body"><span class="portfolio-setor">Transporte e Logística</span><h3>TCL Transportes</h3><p>Gestão generalista de RH, Qualidade, SGQ, Certificações, Segurança do Trabalho, T&D, Marketing e Endomarketing. Processos críticos documentados e lideranças desenvolvidas.</p></div>
+    </div>
+    <div class="portfolio-card cli-dup" aria-hidden="true">
+      <div class="portfolio-logo-wrap"><img src="sotrigo.png" alt="Sotrigo Alimentos" style="max-height:50px;max-width:140px;object-fit:contain;"></div>
+      <div class="portfolio-card-body">
+        <span class="portfolio-setor">Alimentos</span>
+        <h3>Sotrigo Alimentos</h3>
+        <p>Estruturação de processos seletivos e implementação de Sistema de Gestão Integrado, com mapeamento dos processos da empresa e base preparada para a certificação ISO 9001.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1rem;">
+          <span class="equipe-tag">Recrutamento e Seleção</span>
+          <span class="equipe-tag">Mapeamento de processos</span>
+          <span class="equipe-tag">Base p/ ISO 9001</span>
+        </div>
+      </div>
+    </div>
+    <div class="portfolio-card cli-dup" aria-hidden="true">
+      <div class="portfolio-logo-wrap"><img src="rbz.png" alt="RBZ Representações" style="max-height:50px;max-width:140px;object-fit:contain;"></div>
+      <div class="portfolio-card-body"><span class="portfolio-setor">Representações Comerciais</span><h3>RBZ Representações</h3><p>Gestão administrativa e financeira integrada: orçamento anual, fluxo de caixa, indicadores por processo, cálculo de ponto de equilíbrio e apoio estratégico à alta gestão.</p></div>
+    </div>
+    <div class="portfolio-card cli-dup" aria-hidden="true">
+      <div class="portfolio-logo-wrap"><img src="auto-club.png" alt="Auto Club Proteção Veicular" style="max-height:50px;max-width:140px;object-fit:contain;"></div>
+      <div class="portfolio-card-body">
+        <span class="portfolio-setor">Proteção Veicular</span>
+        <h3>Auto Club Proteção Veicular</h3>
+        <p>Recrutamento e Seleção Estratégico para posições de Consultor Especialista abertas simultaneamente, com entregas ágeis e alinhadas ao perfil da empresa, resultado que levou à expansão do contrato com a La Vie.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1rem;">
+          <span class="equipe-tag">Recrutamento e Seleção</span>
+          <span class="equipe-tag">Vagas simultâneas</span>
+          <span class="equipe-tag">Contrato expandido</span>
+        </div>
+      </div>
+    </div>
+    <div class="portfolio-card cli-dup" aria-hidden="true">
+      <div class="portfolio-logo-wrap"><img src="ducarmo.png" alt="Du Carmo" style="max-height:50px;max-width:140px;object-fit:contain;"></div>
+      <div class="portfolio-card-body"><span class="portfolio-setor">Moda e Varejo</span><h3>Du Carmo</h3><p>Recrutamento e seleção estratégico para estruturação da equipe comercial e de atendimento em loja, apoiando o crescimento do atacado e varejo em Goiânia.</p></div>
+    </div>
+    <div class="portfolio-card cli-dup" aria-hidden="true">
+      <div class="portfolio-logo-wrap"><img src="avep.png" alt="AVEP Brasil" style="max-height:50px;max-width:140px;object-fit:contain;"></div>
+      <div class="portfolio-card-body">
+        <span class="portfolio-setor">Proteção Veicular</span>
+        <h3>AVEP Brasil</h3>
+        <p>Mentoria em gestão para a liderança da AVEP Brasil, no modelo de proteção veicular colaborativa: acompanhamento próximo para organizar a rotina, definir prioridades e apoiar decisões estratégicas.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1rem;">
+          <span class="equipe-tag">Mentoria</span>
+          <span class="equipe-tag">Gestão e liderança</span>
+        </div>
+      </div>
+    </div>
+    <div class="portfolio-card cli-dup" aria-hidden="true">
+      <div class="portfolio-logo-wrap"><img src="roma.png" alt="Roma Distribuição" style="max-height:50px;max-width:140px;object-fit:contain;"></div>
+      <div class="portfolio-card-body">
+        <span class="portfolio-setor">Distribuição</span>
+        <h3>Roma Distribuição</h3>
+        <p>Parceria em recrutamento e seleção estratégico para diferentes áreas da empresa, com processo estruturado do perfil de cada vaga à avaliação comportamental dos candidatos.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1rem;">
+          <span class="equipe-tag">Diferentes áreas</span>
+          <span class="equipe-tag">R&amp;S estratégico</span>
+        </div>
+      </div>
+    </div>
+  </div>
   </div>
 
   </section>
