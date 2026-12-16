@@ -78,6 +78,7 @@ nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-i
 .equipe-tag { font-size:0.67rem; letter-spacing:0.1em; padding:0.25rem 0.7rem; border:1px solid var(--border); border-radius:20px; color:var(--muted); text-transform:uppercase; }
 .hero-right { background:var(--dark); position:relative; overflow:hidden; min-height:420px; }
 .hero-right img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 20%; filter:grayscale(12%); display:block; }
+.hero-right::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(to right, #F2F1ED 0%, rgba(242,241,237,0.82) 9%, rgba(242,241,237,0.35) 22%, rgba(242,241,237,0) 40%); }
 
 /* faixa de logos, igual à da home */
 .logos-marquee-wrap { overflow:hidden; position:relative; padding:2.2rem 0; background:var(--bg-alt); border-top:1px solid var(--border); border-bottom:1px solid var(--border); -webkit-mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
@@ -219,6 +220,7 @@ footer p a { color:inherit; text-decoration:none; }
   .nav-links a.nav-cta { margin-top:1rem; text-align:center; border:1px solid rgba(242,241,237,0.2); }
   #hero { grid-template-columns:1fr; min-height:0; padding-top:70px; }
   .hero-right { order:-1; height:58vw; min-height:300px; }
+  .hero-right::after { background:linear-gradient(to bottom, rgba(242,241,237,0) 55%, rgba(242,241,237,0.6) 80%, #F2F1ED 100%); }
   .hero-left { padding:3rem 6vw 3.5rem; }
   .duas { grid-template-columns:1fr; gap:3rem; }
   .proj-cards, .portfolio-grid { grid-template-columns:1fr 1fr; }
@@ -254,7 +256,7 @@ footer p a { color:inherit; text-decoration:none; }
   <div class="hero-left">
     <span class="hero-eyebrow">Portfólio profissional</span>
     <h1 class="hero-title">Gestão com método. <em>Mudanças que chegam à operação.</em></h1>
-    <p class="hero-role">Chrysthyan Kelly Divina Alves de Azevedo</p>
+    <p class="hero-role">Chrysthyan Kelly Ferreira Alves</p>
     <p class="hero-sub">Integro pessoas, processos e finanças para organizar a gestão e levar as mudanças até a operação. São 17 anos de experiência em empresas de diferentes setores. Hoje, assessoro a Diretoria de Fiscalização da CMTC.</p>
     <div class="hero-actions">
       <a class="btn-primary" href="#experiencia">Ver trajetória</a>
