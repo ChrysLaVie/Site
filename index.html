@@ -1148,6 +1148,65 @@ footer { background:var(--charcoal); padding:3rem var(--lado); }
   .contato-link-value { width:100%; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-nums, .hero-left * { animation:none; opacity:1; } }
+
+/* ── Cores de antes (pastel e grafite) sobre o novo espaçamento, 16/12/2026 ── */
+:root { --dark:#1a1917; --claro:#F2F1ED; --claro-2:rgba(242,241,237,0.86); --fio-claro:rgba(242,241,237,0.2); }
+#metodologia.sec--linho, #depoimentos.sec--linho { background:var(--bg-alt); }
+.sec-lead, .sec-text p, .hero-sub, .step p, .equipe-bio, .portfolio-card-body p, .contato-lead { color:#484848; }
+.hero-num-label { color:var(--charcoal); }
+.hero-title { color:var(--dark); }
+.stat-counter { font-weight:400 !important; }
+
+/* menu */
+nav, nav.scrolled { background:rgba(26,25,23,0.97); border-bottom:1px solid rgba(255,255,255,0.07); }
+.nav-links a { color:rgba(242,241,237,0.88); }
+.nav-links a:hover { color:#fff; }
+.nav-links a.nav-area { border-color:rgba(242,241,237,0.5); background:rgba(242,241,237,0.1); color:var(--claro); }
+.nav-links a.nav-area:hover { background:var(--claro); border-color:var(--claro); color:var(--dark); }
+.nav-hamburger span { background:var(--claro); }
+
+/* missão, visão e valores */
+.mvv-grid { gap:1.4rem; }
+.mvv-card { background:var(--dark); border-top:none; border-radius:var(--radius); padding:2.2rem 2rem; }
+.mvv-card h3 { color:var(--claro); }
+.mvv-card p { color:var(--claro-2); }
+
+/* seções em grafite */
+.sec--grafite, #servicos.sec--grafite { background:var(--dark); --sand-dark:#C6BBAE; --filete:rgba(242,241,237,0.2); }
+#servicos.sec { --sand-dark:#C6BBAE; }
+.sec--grafite .section-title { color:var(--claro); }
+.sec--grafite .section-title em { color:var(--sand); }
+.sec--grafite .sec-lead, .sec--grafite .servico-intro p, .sec--grafite .servico-item-text p, .sec--grafite .voce-card p { color:var(--claro-2); }
+.sec--grafite .frentes li { color:var(--sand); }
+.sec--grafite .tab-btn { color:rgba(242,241,237,0.78); }
+.sec--grafite .tab-btn:hover, .sec--grafite .tab-btn.active { color:var(--claro); }
+.sec--grafite .tab-btn.active { border-bottom-color:var(--sand); }
+.sec--grafite .servico-cta a { color:var(--sand); border-bottom-color:rgba(216,207,196,0.5); }
+.sec--grafite .servico-cta a:hover { color:#fff; border-color:#fff; }
+.sec--grafite .servico-item-text h4, .sec--grafite .voce-card h3 { color:var(--claro); }
+.sec--grafite .btn-primary { background:var(--claro); color:var(--dark); }
+.sec--grafite .btn-primary:hover { background:var(--sand); }
+.sec--grafite .voce-extra a { color:var(--sand); }
+
+/* frase da marca */
+.manifesto { background:var(--dark); }
+.manifesto-frase { color:var(--claro); }
+.manifesto-frase em { color:var(--sand); }
+.manifesto-linha { color:#C6BBAE; }
+
+/* cartões claros */
+.equipe-card { background:var(--white); border:1px solid var(--border); }
+.portfolio-card { border-color:var(--border); }
+.depoimento-card { background:var(--bg); border:1px solid var(--border); }
+.form-group input, .form-group select, .form-group textarea { border-color:rgba(58,58,58,0.22); }
+
+/* rodapé e WhatsApp */
+footer { background:var(--dark); border-top:1px solid rgba(242,241,237,0.12); }
+@media (max-width:960px) {
+  .nav-links { background:var(--dark); border-bottom-color:rgba(255,255,255,0.1); }
+  .nav-links li a, .nav-links li a.nav-area { color:var(--claro) !important; background:none; border-bottom-color:rgba(255,255,255,0.12); }
+  .mvv-grid { gap:1rem; }
+}
 </style>
 
 <!-- Dados Estruturados JSON-LD -->
@@ -1190,7 +1249,7 @@ footer { background:var(--charcoal); padding:3rem var(--lado); }
 
 <!-- NAV -->
 <nav id="navbar">
-  <a href="#" class="nav-logo"><img src="logo-grafite-recortado.png" alt="La Vie Consultoria"></a>
+  <a href="#" class="nav-logo"><img src="logo-branco-recortado.png" alt="La Vie Consultoria"></a>
   <ul class="nav-links" id="navLinks">
     <li><a href="#hero">Início</a></li>
     <li><a href="#servicos">Empresas</a></li>
@@ -1274,7 +1333,7 @@ footer { background:var(--charcoal); padding:3rem var(--lado); }
 
 
 <!-- EMPRESAS -->
-<section id="servicos" class="sec sec--linho">
+<section id="servicos" class="sec sec--grafite">
   <div class="sec-head reveal">
     <div>
       <span class="eyebrow">La Vie Consultoria</span>
@@ -1339,7 +1398,7 @@ footer { background:var(--charcoal); padding:3rem var(--lado); }
 
 
 <!-- METODOLOGIA -->
-<section id="metodologia" class="sec sec--off">
+<section id="metodologia" class="sec sec--linho">
   <div class="sec-head reveal">
     <div>
       <span class="eyebrow">Como funciona</span>
@@ -1371,7 +1430,7 @@ footer { background:var(--charcoal); padding:3rem var(--lado); }
 </section>
 
 <!-- EQUIPE -->
-<section id="equipe" class="sec sec--linho">
+<section id="equipe" class="sec sec--off">
   <div class="sec-head reveal">
     <div>
       <span class="eyebrow">Quem está à frente</span>
@@ -1411,7 +1470,7 @@ footer { background:var(--charcoal); padding:3rem var(--lado); }
 </section>
 
 
-<section id="clientes" class="sec sec--off">
+<section id="clientes" class="sec sec--linho">
   <div class="sec-head reveal">
     <div>
       <span class="eyebrow">Clientes</span>
@@ -1426,10 +1485,9 @@ footer { background:var(--charcoal); padding:3rem var(--lado); }
       <div class="portfolio-card-body">
         <span class="portfolio-setor">Educação</span>
         <h3>UniCambury</h3>
-        <p>Parceria contínua em recrutamento e seleção para vagas estratégicas e operacionais, com triagem técnica, avaliação comportamental e entrevistas estruturadas, mantendo o mesmo rigor em todas as etapas do processo.</p>
+        <p>Conduzimos o recrutamento e a seleção de vagas estratégicas e operacionais, com triagem técnica, avaliação comportamental e entrevistas estruturadas, com o mesmo rigor em todas as etapas do processo.</p>
         <div class="card-tags">
           <span class="equipe-tag">Recrutamento e Seleção</span>
-          <span class="equipe-tag">Parceria contínua</span>
         </div>
       </div>
     </div>
@@ -1508,10 +1566,9 @@ footer { background:var(--charcoal); padding:3rem var(--lado); }
       <div class="portfolio-card-body">
         <span class="portfolio-setor">Educação</span>
         <h3>UniCambury</h3>
-        <p>Parceria contínua em recrutamento e seleção para vagas estratégicas e operacionais, com triagem técnica, avaliação comportamental e entrevistas estruturadas, mantendo o mesmo rigor em todas as etapas do processo.</p>
+        <p>Conduzimos o recrutamento e a seleção de vagas estratégicas e operacionais, com triagem técnica, avaliação comportamental e entrevistas estruturadas, com o mesmo rigor em todas as etapas do processo.</p>
         <div class="card-tags">
           <span class="equipe-tag">Recrutamento e Seleção</span>
-          <span class="equipe-tag">Parceria contínua</span>
         </div>
       </div>
     </div>
@@ -1591,7 +1648,7 @@ footer { background:var(--charcoal); padding:3rem var(--lado); }
   </section>
 
 <!-- GALERIA -->
-<section class="sec sec--linho">
+<section class="sec sec--off">
   <div class="sec-head reveal">
     <div>
       <span class="eyebrow">Bastidores</span>
@@ -1615,7 +1672,7 @@ footer { background:var(--charcoal); padding:3rem var(--lado); }
 </section>
 
 <!-- DEPOIMENTOS -->
-<section id="depoimentos" class="sec sec--off">
+<section id="depoimentos" class="sec sec--linho">
   <div class="sec-head reveal">
     <div>
       <span class="eyebrow">Depoimentos</span>
@@ -1713,7 +1770,7 @@ footer { background:var(--charcoal); padding:3rem var(--lado); }
 </section>
 
 <!-- CONTATO EMPRESAS -->
-<section id="contato" class="sec sec--linho">
+<section id="contato" class="sec sec--off">
   <div class="contato-grid">
     <div class="reveal">
       <span class="eyebrow">Para Empresas</span>
@@ -1777,7 +1834,7 @@ footer { background:var(--charcoal); padding:3rem var(--lado); }
 </section>
 
 <!-- PARA VOCÊ (Candidatos + Mentorias) -->
-<section id="candidatos" class="sec sec--off">
+<section id="candidatos" class="sec sec--grafite">
   <div class="sec-head reveal">
     <div>
       <span class="eyebrow">Para você</span>
