@@ -106,8 +106,8 @@ nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-i
 .tambem { margin-top:2rem; font-size:0.88rem; color:var(--muted); max-width:760px; }
 
 /* clientes, igual à home */
-.portfolio-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-top:1rem; }
-.portfolio-grid > :last-child:nth-child(3n+1) { grid-column:2; }
+.portfolio-grid { display:flex; flex-wrap:wrap; justify-content:center; gap:1.5rem; margin-top:1rem; }
+.portfolio-grid > .portfolio-card { width:calc((100% - 3rem) / 3); }
 .portfolio-card { border:1px solid var(--border); border-radius:var(--radius); background:var(--white); transition:border-color 0.3s, transform 0.3s; overflow:hidden; }
 .portfolio-card:hover { border-color:var(--charcoal); transform:translateY(-4px); }
 .portfolio-logo-wrap { padding:1.8rem 2rem 1.2rem; display:flex; align-items:center; border-bottom:1px solid var(--border); min-height:80px; }
@@ -223,8 +223,8 @@ footer p a { color:inherit; text-decoration:none; }
   .hero-right::after { background:linear-gradient(to bottom, rgba(242,241,237,0) 55%, rgba(242,241,237,0.6) 80%, #F2F1ED 100%); }
   .hero-left { padding:3rem 6vw 3.5rem; }
   .duas { grid-template-columns:1fr; gap:3rem; }
-  .proj-cards, .portfolio-grid { grid-template-columns:1fr 1fr; }
-  .portfolio-grid > :last-child:nth-child(3n+1) { grid-column:auto; }
+  .proj-cards { grid-template-columns:1fr 1fr; }
+  .portfolio-grid > .portfolio-card { width:calc((100% - 1.5rem) / 2); }
   .steps { grid-template-columns:1fr 1fr; gap:2.5rem 0; }
   .steps::before { display:none; }
   .depoimentos-grid, .estilos { grid-template-columns:1fr; }
@@ -243,7 +243,8 @@ footer p a { color:inherit; text-decoration:none; }
 }
 @media (max-width:600px) {
   :root { --section-pad:5rem 6vw; }
-  .proj-cards, .portfolio-grid, .steps, .scores { grid-template-columns:1fr; }
+  .proj-cards, .steps, .scores { grid-template-columns:1fr; }
+  .portfolio-grid > .portfolio-card { width:100%; }
   .tracos { grid-template-columns:1fr 1fr; }
   .social-float-link:not(.wa) { display:none; }
   .logos-marquee-track img { height:44px; }
@@ -262,12 +263,13 @@ footer p a { color:inherit; text-decoration:none; }
       <a class="btn-primary" href="#experiencia">Ver trajetória</a>
       <a class="btn-ghost" href="#projetos">Ver projetos →</a>
     </div>
-    <div class="tags"><span class="tag">Contadora · CRC-GO</span><span class="tag">Economista</span><span class="tag">C-Pro R e CPA · ANBIMA</span><span class="tag">SUSEP</span><span class="tag">Auditora Líder ISO 9001</span><span class="tag">Mestranda em Administração · UFG</span></div>
+    <div class="tags"><span class="tag">Contadora · CRC-GO</span><span class="tag">Economista</span><span class="tag">Desenvolvedora de sistemas</span><span class="tag">C-Pro R e CPA · ANBIMA</span><span class="tag">SUSEP</span><span class="tag">Auditora Líder ISO 9001</span><span class="tag">Mestranda em Administração · UFG</span></div>
   </div>
   <div class="hero-right"><img src="chrys.jpg" alt="Chrysthyan Kelly Ferreira Alves" loading="eager"></div>
 </section>
 <div class="logos-marquee-wrap">
   <div class="logos-marquee-track">
+    <img src="cmtc.png" alt="CMTC">
     <img src="unicambury.png" alt="UniCambury">
     <img src="grupo-mattos.png" alt="Grupo Mattos">
     <img src="unimed-goiania.png" alt="Corretora Unimed Goiânia">
@@ -278,6 +280,7 @@ footer p a { color:inherit; text-decoration:none; }
     <img src="ducarmo.png" alt="Du Carmo">
     <img src="avep.png" alt="AVEP Brasil">
     <img src="roma.png" alt="Roma Distribuição">
+    <img src="cmtc.png" alt="CMTC">
     <img src="unicambury.png" alt="UniCambury">
     <img src="grupo-mattos.png" alt="Grupo Mattos">
     <img src="unimed-goiania.png" alt="Corretora Unimed Goiânia">
@@ -296,7 +299,7 @@ footer p a { color:inherit; text-decoration:none; }
     <h2 class="section-title">Gestão que gera <em>resultado</em></h2>
     <p class="perfil-txt just">17 anos de experiência estruturando operações, sendo 10 deles como gestora sênior. Atuo na interface entre estratégia e execução: diagnostico gargalos, estruturo processos, organizo o financeiro e desenvolvo lideranças para que a organização cresça com segurança e autonomia. Do mapeamento à entrega, com método.</p>
     <div class="sub">Competências</div>
-    <div class="tags"><span class="tag">Gestão de pessoas</span><span class="tag">Mapeamento de processos</span><span class="tag">Procedimentos operacionais</span><span class="tag">Indicadores de desempenho</span><span class="tag">Gestão da Qualidade · ISO 9001</span><span class="tag">Orçamento e fluxo de caixa</span><span class="tag">Recrutamento e seleção</span></div>
+    <div class="tags"><span class="tag">Gestão de pessoas</span><span class="tag">Mapeamento de processos</span><span class="tag">Procedimentos operacionais</span><span class="tag">Indicadores de desempenho</span><span class="tag">Gestão da Qualidade · ISO 9001</span><span class="tag">Orçamento e fluxo de caixa</span><span class="tag">Recrutamento e seleção</span><span class="tag">Certificações ISO 9001, SASSMAQ e EcoVadis</span><span class="tag">Desenvolvimento de sistemas</span></div>
   </div>
   <div class="mvv-grid">
     <div class="mvv-card"><h4>Clareza financeira</h4><p>Fluxo de caixa, orçamento e indicadores para apoiar decisões de gestão.</p></div>
@@ -315,6 +318,18 @@ footer p a { color:inherit; text-decoration:none; }
   <h2 class="section-title">Empresas em que <em>atuei</em></h2>
   <p class="lead">Empresas de diferentes setores em que atuei como gestora ou consultora, do diagnóstico à execução.</p>
   <div class="portfolio-grid"><div class="portfolio-card">
+      <div class="portfolio-logo-wrap"><img src="cmtc.png" alt="CMTC · Companhia Metropolitana de Transportes Coletivos" style="max-height:56px;max-width:140px;object-fit:contain;"></div>
+      <div class="portfolio-card-body">
+        <span class="portfolio-setor">Setor público · Transporte coletivo</span>
+        <h3>CMTC</h3>
+        <p>Assessoria à Diretoria de Fiscalização da Companhia Metropolitana de Transportes Coletivos, em processos administrativos, procedimentos e Indicadores.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1rem;">
+          <span class="equipe-tag">Setor público</span>
+          <span class="equipe-tag">Processos e Indicadores</span>
+        </div>
+      </div>
+    </div>
+<div class="portfolio-card">
       <div class="portfolio-logo-wrap"><img src="unicambury.png" alt="UniCambury" style="max-height:50px;max-width:140px;object-fit:contain;"></div>
       <div class="portfolio-card-body">
         <span class="portfolio-setor">Educação</span>
@@ -422,6 +437,7 @@ footer p a { color:inherit; text-decoration:none; }
       <li><div class="p">Em andamento</div><div class="t">Mestrado em Administração</div><div class="d">Universidade Federal de Goiás (UFG) · Pesquisa com viés em Inteligência Artificial</div></li>
       <li><div class="p">2019 a 2020</div><div class="t">MBA em Gestão de Pessoas por Competências, Indicadores e Coaching</div><div class="d">IPOG</div></li>
       <li><div class="p">2014 a 2018</div><div class="t">Bacharelado em Ciências Contábeis</div><div class="d">Universidade Estadual de Goiás (UEG)</div></li>
+      <li><div class="t">Ciências Econômicas</div><div class="d">Universidade Estadual de Goiás (UEG)</div></li>
       <li><div class="p">2022</div><div class="t">Intercâmbio Internacional</div><div class="d">Connect English School · San Diego, EUA</div></li>
     </ul>
     <div class="sub" style="margin-top:2rem;">Idiomas</div><ul class="linhas">
@@ -434,6 +450,11 @@ footer p a { color:inherit; text-decoration:none; }
       <li><div class="p">2026</div><div class="t">Microcertificações ANBIMA</div><div class="d">10 certificações em investimentos, atendimento e cálculo financeiro</div></li>
       <li><div class="p">2022</div><div class="t">SUSEP · Seguros de vida e previdência</div><div class="d">Escola de Negócios e Seguros (ENS)</div></li>
       <li><div class="t">Contadora registrada</div><div class="d">CRC-GO</div></li>
+    </ul>
+    <div class="sub" style="margin-top:2rem;">Certificações de Qualidade conduzidas</div><ul class="linhas">
+      <li><div class="t">ISO 9001</div><div class="d">Consultora responsável pela certificação · Sistema de Gestão da Qualidade</div></li>
+      <li><div class="t">SASSMAQ</div><div class="d">Consultora responsável pela certificação · Avaliação de Saúde, Segurança, Meio Ambiente e Qualidade</div></li>
+      <li><div class="t">EcoVadis</div><div class="d">Consultora responsável pela certificação · Sustentabilidade e responsabilidade social</div></li>
     </ul></div>
   </div>
 </div></section>
