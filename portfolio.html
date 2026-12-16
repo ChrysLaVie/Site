@@ -96,6 +96,8 @@ nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-i
 .mvv-card p { font-size:0.83rem; color:rgba(242,241,237,0.8); line-height:1.7; }
 
 /* projetos de 2026, no padrão das seções escuras da home */
+.comp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2.5rem 3rem; }
+.comp-grupo .sub { margin-bottom:0.8rem; }
 .proj-cards { display:grid; grid-template-columns:repeat(4,1fr); gap:1.25rem; }
 .proj-card { padding:2rem 1.7rem; background:var(--white); border:1px solid var(--border); border-radius:var(--radius); transition:border-color 0.3s, transform 0.3s; }
 .proj-card:hover { border-color:var(--charcoal); transform:translateY(-4px); }
@@ -206,7 +208,7 @@ footer p a { color:inherit; text-decoration:none; }
 .social-float-link.lattes svg { width:50px; height:50px; }
 
 @media (max-width:1100px) {
-  .proj-cards { grid-template-columns:1fr 1fr; }
+  .proj-cards, .comp-grid { grid-template-columns:1fr 1fr; }
   .scores { grid-template-columns:1fr 1fr; }
   .tracos { grid-template-columns:repeat(3,1fr); }
 }
@@ -223,7 +225,7 @@ footer p a { color:inherit; text-decoration:none; }
   .hero-right::after { background:linear-gradient(to bottom, rgba(242,241,237,0) 55%, rgba(242,241,237,0.6) 80%, #F2F1ED 100%); }
   .hero-left { padding:3rem 6vw 3.5rem; }
   .duas { grid-template-columns:1fr; gap:3rem; }
-  .proj-cards { grid-template-columns:1fr 1fr; }
+  .proj-cards, .comp-grid { grid-template-columns:1fr 1fr; }
   .portfolio-grid > .portfolio-card { width:calc((100% - 1.5rem) / 2); }
   .steps { grid-template-columns:1fr 1fr; gap:2.5rem 0; }
   .steps::before { display:none; }
@@ -243,7 +245,7 @@ footer p a { color:inherit; text-decoration:none; }
 }
 @media (max-width:600px) {
   :root { --section-pad:5rem 6vw; }
-  .proj-cards, .steps, .scores { grid-template-columns:1fr; }
+  .proj-cards, .steps, .scores, .comp-grid { grid-template-columns:1fr; }
   .portfolio-grid > .portfolio-card { width:100%; }
   .tracos { grid-template-columns:1fr 1fr; }
   .social-float-link:not(.wa) { display:none; }
@@ -256,9 +258,9 @@ footer p a { color:inherit; text-decoration:none; }
 <section id="hero">
   <div class="hero-left">
     <span class="hero-eyebrow">Portfólio profissional</span>
-    <h1 class="hero-title">Gestão com método. <em>Mudanças que chegam à operação.</em></h1>
+    <h1 class="hero-title">Números, pessoas e sistemas. <em>Na mesma direção.</em></h1>
     <p class="hero-role">Chrysthyan Kelly Ferreira Alves</p>
-    <p class="hero-sub">Integro pessoas, processos e finanças para organizar a gestão e levar as mudanças até a operação. São 17 anos de experiência em empresas de diferentes setores. Hoje, assessoro a Diretoria de Fiscalização da CMTC.</p>
+    <p class="hero-sub">Há 17 anos organizo a gestão de empresas de educação, saúde, transporte, alimentos e varejo, dez deles como gestora. Estruturo processos, desenvolvo pessoas, acompanho Indicadores e crio os sistemas que sustentam a rotina. Hoje, assessoro a Diretoria de Fiscalização da CMTC.</p>
     <div class="hero-actions">
       <a class="btn-primary" href="#experiencia">Ver trajetória</a>
       <a class="btn-ghost" href="#projetos">Ver projetos →</a>
@@ -298,8 +300,6 @@ footer p a { color:inherit; text-decoration:none; }
     <span class="eyebrow">Perfil</span>
     <h2 class="section-title">Gestão que gera <em>resultado</em></h2>
     <p class="perfil-txt just">17 anos de experiência estruturando operações, sendo 10 deles como gestora sênior. Atuo na interface entre estratégia e execução: diagnostico gargalos, estruturo processos, organizo o financeiro e desenvolvo lideranças para que a organização cresça com segurança e autonomia. Do mapeamento à entrega, com método.</p>
-    <div class="sub">Competências</div>
-    <div class="tags"><span class="tag">Gestão de pessoas</span><span class="tag">Mapeamento de processos</span><span class="tag">Procedimentos operacionais</span><span class="tag">Indicadores de desempenho</span><span class="tag">Gestão da Qualidade · ISO 9001</span><span class="tag">Orçamento e fluxo de caixa</span><span class="tag">Recrutamento e seleção</span><span class="tag">Certificações ISO 9001, SASSMAQ e EcoVadis</span><span class="tag">Desenvolvimento de sistemas</span></div>
   </div>
   <div class="mvv-grid">
     <div class="mvv-card"><h4>Clareza financeira</h4><p>Fluxo de caixa, orçamento e indicadores para apoiar decisões de gestão.</p></div>
@@ -307,11 +307,16 @@ footer p a { color:inherit; text-decoration:none; }
     <div class="mvv-card"><h4>Pessoas e liderança</h4><p>Recrutamento, desenvolvimento de gestores e acompanhamento de desempenho.</p></div>
   </div>
 </div></section>
-<section class="alt" id="projetos"><div class="wrap">
-  <span class="eyebrow">Projetos de consultoria · 2026</span>
+<section class="alt" id="competencias"><div class="wrap">
+  <span class="eyebrow">Competências</span>
+  <h2 class="section-title">O que eu <em>sei fazer</em></h2>
+  <div class="comp-grid"><div class="comp-grupo"><div class="sub">Gestão e estratégia</div><div class="tags"><span class="tag">Planejamento estratégico</span><span class="tag">Assessoria à alta gestão</span><span class="tag">Gestão de projetos</span><span class="tag">Gestão de conflitos e integração entre áreas</span><span class="tag">Relatórios gerenciais</span></div></div><div class="comp-grupo"><div class="sub">Pessoas</div><div class="tags"><span class="tag">Recrutamento e seleção</span><span class="tag">Treinamento e desenvolvimento</span><span class="tag">Avaliação de desempenho e PDI</span><span class="tag">Plano de cargos e salários</span><span class="tag">Clima organizacional</span><span class="tag">Departamento Pessoal e relações trabalhistas</span><span class="tag">Avaliação DISC</span></div></div><div class="comp-grupo"><div class="sub">Processos e Qualidade</div><div class="tags"><span class="tag">Mapeamento de processos</span><span class="tag">Procedimentos operacionais</span><span class="tag">Sistema de Gestão da Qualidade</span><span class="tag">Auditoria ISO 9001</span><span class="tag">Certificações ISO 9001, SASSMAQ e EcoVadis</span><span class="tag">Segurança do trabalho</span></div></div><div class="comp-grupo"><div class="sub">Finanças</div><div class="tags"><span class="tag">Orçamento anual</span><span class="tag">Fluxo de caixa</span><span class="tag">Centro de custo e ponto de equilíbrio</span><span class="tag">Análise financeira e contábil</span><span class="tag">Indicadores de desempenho</span></div></div><div class="comp-grupo"><div class="sub">Mercado financeiro e seguros</div><div class="tags"><span class="tag">Seguros de pessoas e previdência</span><span class="tag">Investimentos</span><span class="tag">Atendimento a clientes private</span><span class="tag">Gestão de carteira e renovações</span></div></div><div class="comp-grupo"><div class="sub">Tecnologia</div><div class="tags"><span class="tag">Desenvolvimento de sistemas web</span><span class="tag">Automação com Inteligência Artificial</span><span class="tag">Painéis de Indicadores</span><span class="tag">Bancos de dados</span></div></div></div>
+</div></section>
+<section class="bg" id="projetos"><div class="wrap">
+  <span class="eyebrow">Sistemas e projetos · 2026</span>
   <h2 class="section-title">O que construí <em>neste ano</em></h2>
-  <p class="lead">Na La Vie Consultoria, além dos projetos conduzidos em clientes, desenvolvi em 2026 sistemas, métodos e serviços próprios.</p>
-  <div class="proj-cards"><div class="proj-card"><div class="proj-num">01</div><span class="proj-tipo">Sistema próprio</span><h3>Sistema de R&amp;S</h3><p>Plataforma própria de Recrutamento e Seleção, com área do cliente, funil de candidatos, agenda de entrevistas, banco de talentos e dossiê por finalista.</p></div><div class="proj-card"><div class="proj-num">02</div><span class="proj-tipo">Sistema próprio</span><h3>finn.</h3><p>Sistema próprio de gestão financeira, com receitas, contas fixas e variáveis, controle e comprovantes em um só lugar.</p></div><div class="proj-card"><div class="proj-num">03</div><span class="proj-tipo">Sistema próprio</span><h3>To Do List</h3><p>Gestão de tarefas por frentes, com hábitos, rotinas e espaços compartilhados.</p></div><div class="proj-card"><div class="proj-num">04</div><span class="proj-tipo">Método e painel</span><h3>GEROT</h3><p>Painel de Gerenciamento da Rotina para tomada de decisão, com metas, Indicadores e as ferramentas Ishikawa, PDCA e 5W2H.</p></div><div class="proj-card"><div class="proj-num">05</div><span class="proj-tipo">Serviço</span><h3>Jornadas de onboarding</h3><p>Trilha de integração por função, construída a partir do manual de funções e usada desde a primeira fase.</p></div><div class="proj-card"><div class="proj-num">06</div><span class="proj-tipo">Serviço</span><h3>PCCS</h3><p>Plano de Cargos, Carreira e Salários, com faixas salariais e critérios de progressão.</p></div><div class="proj-card"><div class="proj-num">07</div><span class="proj-tipo">Desenvolvimento de pessoas</span><h3>PDI e relatório de equipe</h3><p>Planos de desenvolvimento individual por colaborador, com PDI geral e relatório da equipe.</p></div><div class="proj-card"><div class="proj-num">08</div><span class="proj-tipo">Ferramentas de avaliação</span><h3>DISC e Teste Vocacional</h3><p>Avaliações on-line para candidatos, com relatório em PDF e entrada direta no banco de talentos.</p></div></div>
+  <p class="lead">Sistemas que desenvolvi e métodos que apliquei na La Vie Consultoria em 2026, da construção à implantação nos clientes.</p>
+  <div class="proj-cards"><div class="proj-card"><div class="proj-num">01</div><span class="proj-tipo">Sistema próprio</span><h3>Sistema de R&amp;S</h3><p>Plataforma de Recrutamento e Seleção com área do cliente, funil de candidatos, agenda de entrevistas, confirmações, banco de talentos, relatórios e dossiê por finalista.</p></div><div class="proj-card"><div class="proj-num">02</div><span class="proj-tipo">Sistema próprio</span><h3>Site de vagas</h3><p>Vagas abertas, cadastro do candidato, agendamento da entrevista pelo próprio candidato, pedido de vaga pelo cliente e pesquisa de satisfação.</p></div><div class="proj-card"><div class="proj-num">03</div><span class="proj-tipo">Sistema próprio</span><h3>Área Comercial (CRM)</h3><p>Gestão de clientes e propostas da La Vie, com uma versão para clínicas e studios de estética em desenvolvimento.</p></div><div class="proj-card"><div class="proj-num">04</div><span class="proj-tipo">Sistema próprio</span><h3>finn.</h3><p>Gestão financeira com receitas, contas fixas e variáveis, controle e comprovantes em um só lugar.</p></div><div class="proj-card"><div class="proj-num">05</div><span class="proj-tipo">Sistema próprio</span><h3>To Do List</h3><p>Gestão de tarefas por frentes, com hábitos, rotinas e espaços compartilhados.</p></div><div class="proj-card"><div class="proj-num">06</div><span class="proj-tipo">Método e painel</span><h3>GEROT</h3><p>Painel de Gerenciamento da Rotina para tomada de decisão, com metas, Indicadores e as ferramentas Ishikawa, PDCA e 5W2H.</p></div><div class="proj-card"><div class="proj-num">07</div><span class="proj-tipo">Ferramentas de avaliação</span><h3>DISC, Teste Vocacional e Bússola de Carreira</h3><p>Avaliações on-line com relatório em PDF e entrada direta no banco de talentos.</p></div><div class="proj-card"><div class="proj-num">08</div><span class="proj-tipo">Serviço</span><h3>PCCS</h3><p>Plano de Cargos, Carreira e Salários, com faixas salariais e critérios de progressão.</p></div><div class="proj-card"><div class="proj-num">09</div><span class="proj-tipo">Serviço</span><h3>Jornadas de onboarding</h3><p>Trilha de integração por função, construída a partir do manual de funções e usada desde a primeira fase.</p></div><div class="proj-card"><div class="proj-num">10</div><span class="proj-tipo">Desenvolvimento de pessoas</span><h3>PDI e relatório de equipe</h3><p>Planos de desenvolvimento individual por colaborador, com PDI geral e relatório da equipe.</p></div><div class="proj-card"><div class="proj-num">11</div><span class="proj-tipo">Sites para clientes</span><h3>Sites e guias digitais</h3><p>Site institucional para profissional de saúde e guia digital de uso de equipamento para o agronegócio.</p></div><div class="proj-card"><div class="proj-num">12</div><span class="proj-tipo">Inteligência Artificial</span><h3>Automação com IA</h3><p>Relatórios de R&amp;S, dossiês de candidatos, atas de reunião e propostas gerados com IA no padrão da La Vie, com backup automático semanal dos dados.</p></div></div>
 </div></section>
 <section class="bg" id="resultados"><div class="wrap">
   <span class="eyebrow">Empresas</span>
@@ -396,6 +401,18 @@ footer p a { color:inherit; text-decoration:none; }
         <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1rem;">
           <span class="equipe-tag">Mentoria</span>
           <span class="equipe-tag">Gestão e liderança</span>
+        </div>
+      </div>
+    </div>
+<div class="portfolio-card">
+      <div class="portfolio-logo-wrap"><span style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--charcoal);letter-spacing:0.04em;">Serra Negra</span></div>
+      <div class="portfolio-card-body">
+        <span class="portfolio-setor">Comércio e Importação</span>
+        <h3>Serra Negra</h3>
+        <p>Diretoria administrativa da empresa, com período de atuação na Argentina.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1rem;">
+          <span class="equipe-tag">Diretoria administrativa</span>
+          <span class="equipe-tag">Atuação internacional</span>
         </div>
       </div>
     </div>
