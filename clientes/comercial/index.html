@@ -435,8 +435,8 @@ function fecharConta(){ S.drawer=null; $('drawer-root').innerHTML=''; }
 
 // ── CANDIDATOS ──────────────────────────────────────────────────────────────
 // Lê o cadastro do R&S direto, sem copiar. Só vira conta quem demonstrou interesse em um serviço.
-const CAND_SIT = [['livre','Fora de seleção'],['avancou','Fora de seleção, com entrevista ou aprovação'],['selecao','Em seleção agora'],['crm','Já no CRM'],['','Todos']];
-const CAND_AVANCOU = ['entrevista_rh','entrevista_gestor','vivencia','aprovacao','admissao'];
+const CAND_SIT = [['livre','Fora de seleção'],['avancou','Fora de seleção, já aprovado ou contratado'],['selecao','Em seleção agora'],['crm','Já no CRM'],['','Todos']];
+const CAND_AVANCOU = ['aprovacao','admissao']; // entrevista_rh é a etapa Formulários e Testes, não entrevista
 function foneNum(t){ let d=String(t||'').replace(/\D/g,''); if(d.length>11 && d.slice(0,2)==='55') d=d.slice(2); return d; }
 async function lerTudo(tabela, cols){
   const out=[]; const n=1000;
@@ -480,7 +480,7 @@ function vCandidatos(){
   + '<div class="card tbl-w"><table><thead><tr><th>Pessoa</th><th>Área ou vaga</th><th>Último cadastro</th><th>Situação</th><th></th></tr></thead><tbody>'
   + (lista.slice(0,f.ate).map(i => { const x=i.x;
       return '<tr><td><div class="t">'+esc(x.nome)+'</div><div class="m">'+esc([x.fone,x.email].filter(Boolean).join(' · '))+'</div></td><td>'+esc(x.area||x.vagas[0]||'')+'</td><td class="m">'+fmtData(x.ultima)+'</td><td>'
-      + (i.cid?'<span class="chip g">No CRM</span>':x.selecao?'<span class="chip a">Em seleção</span>':x.avancou?'<span class="chip b">Teve entrevista</span>':'<span class="chip o">Fora de seleção</span>')+'</td><td style="text-align:right">'
+      + (i.cid?'<span class="chip g">No CRM</span>':x.selecao?'<span class="chip a">Em seleção</span>':x.avancou?'<span class="chip b">Já aprovado</span>':'<span class="chip o">Fora de seleção</span>')+'</td><td style="text-align:right">'
       + (i.cid?'<button class="btn sm ghost" data-act="conta" data-id="'+i.cid+'">Abrir conta</button>':x.selecao?'':'<button class="btn sm" data-act="cand-levar" data-id="'+esc(x.id)+'">Levar para o CRM</button>')+'</td></tr>'; }).join('')
      || '<tr><td colspan="5" class="m">Ninguém neste filtro.</td></tr>')
   + '</tbody></table></div>'
