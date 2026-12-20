@@ -130,9 +130,9 @@
   footer img{width:58px;height:58px;margin:0 auto 14px;background:var(--marfim);border-radius:50%;padding:6px}
   footer a{color:var(--caramelo-claro)}
 
-  .zap{position:fixed;left:20px;bottom:20px;z-index:30;width:58px;height:58px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+  .zap{position:fixed;right:20px;bottom:20px;z-index:30;width:58px;height:58px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.22)}
   .zap svg{width:30px;height:30px;fill:#fff}
-  .insta{position:fixed;right:20px;bottom:20px;z-index:30;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+  .insta{position:fixed;right:20px;bottom:90px;z-index:30;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.22)}
   .insta svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2}
 
   @media (max-width:960px){
@@ -151,6 +151,9 @@
     .grid4,.produtos{grid-template-columns:1fr}
     summary{font-size:21px;padding:18px 20px}
     .lista{padding:0 20px 18px}
+    .zap,.insta{width:48px;height:48px;right:12px}
+    .zap{bottom:14px} .insta{bottom:70px}
+    .zap svg{width:25px;height:25px} .insta svg{width:23px;height:23px}
   }
 </style>
 </head>
