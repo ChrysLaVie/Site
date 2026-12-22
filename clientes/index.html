@@ -4734,9 +4734,8 @@ async function removerDoc(i){
   const docsAtuais=Array.isArray(_cands[idx].documentos)?_cands[idx].documentos:[];
   const doc=docsAtuais[i]; if(!doc)return;
   if(!confirm('Remover "'+doc.nome+'"?'))return;
-  if(!(typeof DEMO_MODE!=='undefined' && DEMO_MODE) && doc.path && !doc.arquivado){
-    try{ await sb.storage.from(DOCS_BUCKET).remove([doc.path]); }catch(e){}
-  }
+  // O ✕ só tira o item deste cadastro. O arquivo continua guardado, porque
+  // outro cadastro (como a cópia no banco de talentos) pode usar o mesmo arquivo.
   _cands[idx].documentos=docsAtuais.filter((_,j)=>j!==i);
   try{ await upsertCand(_cands[idx]); }catch(e){ _cands[idx].documentos=docsAtuais; renderDocsList(); alert('Não foi possível remover o documento do cadastro: '+(e.message||e)); return; }
   renderDocsList();
