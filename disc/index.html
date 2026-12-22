@@ -570,6 +570,8 @@ function rodadas(){ return state.simples ? ROUNDS_SIMPLES : ROUNDS; }
 function totalRodadas(){ return rodadas().length; }
 
 const app = document.getElementById('app');
+// Escapa texto antes de entrar em HTML. O valor guardado e enviado continua o original.
+const lvEsc = v => String(v ?? '').replace(/[&<>"'`]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
 
 // Parâmetros vindos da página de vagas (após candidatura)
 const urlParams = new URLSearchParams(window.location.search);
@@ -774,8 +776,8 @@ function renderWelcome() {
           <div class="profile-item"><span class="profile-dot" style="background:#5E6E7D"></span>Conformidade: foco em qualidade</div>
         </div>
         <div class="desc-block" style="margin-top:24px;">
-          <strong>${incoming.nome}</strong><br>
-          <span style="font-size:13px;color:var(--ink-soft);">${incoming.email}${incoming.telefone ? ' · ' + incoming.telefone : ''}</span>
+          <strong>${lvEsc(incoming.nome)}</strong><br>
+          <span style="font-size:13px;color:var(--ink-soft);">${lvEsc(incoming.email)}${incoming.telefone ? ' · ' + lvEsc(incoming.telefone) : ''}</span>
         </div>
         <div style="margin-top:20px;">
           <button class="btn-primary" id="startBtn">Iniciar avaliação →</button>
@@ -881,7 +883,7 @@ function renderTest() {
       <div class="card">
         <div class="progress-wrap">
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-          <div class="progress-info"><span>Situação ${state.round + 1} de ${totalRodadas()}</span><span>${state.name}</span></div>
+          <div class="progress-info"><span>Situação ${state.round + 1} de ${totalRodadas()}</span><span>${lvEsc(state.name)}</span></div>
         </div>
         <div class="sort-instruction">
           👆 <strong>Arraste</strong> as frases para ordenar da que <strong>mais</strong> combina com você (posição 1) até a que <strong>menos</strong> combina (posição 4).
@@ -1031,7 +1033,7 @@ function renderTestSimples() {
       <div class="card">
         <div class="progress-wrap">
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-          <div class="progress-info"><span>Pergunta ${state.round + 1} de ${total}</span><span>${state.name}</span></div>
+          <div class="progress-info"><span>Pergunta ${state.round + 1} de ${total}</span><span>${lvEsc(state.name)}</span></div>
         </div>
 
         <div class="sort-instruction" style="font-size:17px;line-height:1.5">
@@ -1153,7 +1155,7 @@ function renderResult() {
     <div class="card">
       <div class="result-header">
         <div class="result-name">RESULTADO DA AVALIAÇÃO · ${new Date(r.timestamp).toLocaleDateString('pt-BR')}</div>
-        <h2 class="result-title">${r.name}</h2>
+        <h2 class="result-title">${lvEsc(r.name)}</h2>
         <div style="margin-bottom:10px;">
           <span class="profile-badge" style="background:${pDim.color}">${pDim.name} (${primary})</span>
           <span class="profile-badge" style="background:${sDim.color};opacity:0.85">${sDim.name} (${secondary})</span>
@@ -1500,15 +1502,15 @@ async function renderAdmin() {
             const secondary = r.secondary_profile || '?';
             return `<tr>
               <td>${new Date(r.created_at).toLocaleDateString('pt-BR')}</td>
-              <td>${r.name}</td>
-              <td>${r.email || '-'}</td>
-              <td>${r.phone || '-'}</td>
-              <td><span class="pill" style="background:${DIM[primary]?.color || '#999'}">${DIM[primary]?.name || primary}</span></td>
-              <td><span class="pill" style="background:${DIM[secondary]?.color || '#ccc'};opacity:0.85">${DIM[secondary]?.name || secondary}</span></td>
-              <td>${r.most?.D ?? '-'}</td><td>${r.most?.I ?? '-'}</td><td>${r.most?.S ?? '-'}</td><td>${r.most?.C ?? '-'}</td>
+              <td>${lvEsc(r.name)}</td>
+              <td>${lvEsc(r.email || '-')}</td>
+              <td>${lvEsc(r.phone || '-')}</td>
+              <td><span class="pill" style="background:${DIM[primary]?.color || '#999'}">${lvEsc(DIM[primary]?.name || primary)}</span></td>
+              <td><span class="pill" style="background:${DIM[secondary]?.color || '#ccc'};opacity:0.85">${lvEsc(DIM[secondary]?.name || secondary)}</span></td>
+              <td>${lvEsc(r.most?.D ?? '-')}</td><td>${lvEsc(r.most?.I ?? '-')}</td><td>${lvEsc(r.most?.S ?? '-')}</td><td>${lvEsc(r.most?.C ?? '-')}</td>
               <td style="white-space:nowrap;">
-                <button class="pdf-btn" data-id="${r.id}">baixar PDF</button>
-                <button class="del-btn" data-id="${r.id}">remover</button>
+                <button class="pdf-btn" data-id="${lvEsc(r.id)}">baixar PDF</button>
+                <button class="del-btn" data-id="${lvEsc(r.id)}">remover</button>
               </td>
             </tr>`;
           }).join('')}
