@@ -2694,10 +2694,36 @@ function _textoLinkAgendamento(c, link){
   const prim=_cartaoPrimeiroNome(c.nome||'');
   return `Olá, ${prim}! Aqui é a Chrys, da La Vie Consultoria.\n\nQuero marcar um bate-papo online com você sobre a vaga de ${(v&&v.titulo)||'[VAGA]'}, de uns 15 minutos. Escolha o melhor horário aqui:\n${link}\n\nSe nenhum horário der certo, me avisa por aqui.`;
 }
-async function abrirLinkAgendamento(candId){
+// Link de reagendamento (22/12/2026): o candidato escolhe um novo horário e a Entrevista La Vie
+// que ele já tem fica cancelada sozinha (banco: lv_agendamento_criar_link_remarcar + lv_agendamento_marcar).
+// O evento antigo sai do Google Agenda e o novo entra, pela função agenda-google, em até 2 minutos.
+function _agEntrevistaLaVieAtiva(candId){
+  const hoje=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+  return (_agenda||[]).filter(a=>a.candidatoId===candId && a.titulo==='Entrevista La Vie' && (a.status||'agendada')==='agendada' && (a.data||'')>=hoje)
+    .sort((x,y)=>(x.data+(x.horaIni||'')).localeCompare(y.data+(y.horaIni||'')))[0]||null;
+}
+function _textoLinkReagendamento(c, link, ag){
+  const v=getVagas().find(x=>x.id===c.vagaId);
+  const prim=_cartaoPrimeiroNome(c.nome||'');
+  const dia=ag&&ag.data?new Date(ag.data+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'}):'';
+  const antes=dia?`, que está marcada para ${dia}${ag.horaIni?' às '+ag.horaIni:''},`:'';
+  return `Olá, ${prim}! Aqui é a Chrys, da La Vie Consultoria.\n\nSem problema, vamos remarcar. Para mudar o horário da sua entrevista online para a vaga de ${(v&&v.titulo)||'[VAGA]'}${antes} é só escolher um novo horário aqui:\n${link}\n\nAssim que você confirmar, o horário novo fica valendo e o antigo é cancelado. Se nenhum horário der certo, me avisa por aqui.`;
+}
+async function abrirLinkAgendamento(candId, modo){
+  const rem = modo==='remarcar';
   const c=getCands().find(x=>x.id===candId); if(!c){ alert('Candidato não encontrado.'); return; }
   if(isClienteExterno()) return;
   let tok='';
+  const agAtual = rem ? _agEntrevistaLaVieAtiva(candId) : null;
+  if(rem){
+    try{ const {data,error}=await sb.rpc('lv_agendamento_criar_link_remarcar',{p_candidato_id:candId}); if(error) throw error; tok=data; }
+    catch(e){
+      console.warn('Link de reagendamento:', e);
+      if(/SEM_ENTREVISTA/.test(String(e&&e.message||e))){ if(confirm('Este candidato não tem Entrevista La Vie marcada de hoje em diante.\n\nQuer mandar o convite normal com link de agendamento?')) abrirLinkAgendamento(candId); }
+      else alert('Não consegui criar o link de reagendamento agora. Tente de novo em instantes.');
+      return;
+    }
+  } else
   try{ const {data,error}=await sb.rpc('lv_agendamento_criar_link',{p_candidato_id:candId}); if(error) throw error; tok=data; }
   catch(e){ console.warn('Link de agendamento:', e); showToast('⚠ Não consegui criar o link agora. Abri o convite com horários para você preencher.'); abrirMensagem(candId,'conviteOnline'); return; }
   const link=AGENDAR_URL+tok;
@@ -2705,8 +2731,8 @@ async function abrirLinkAgendamento(candId){
   o=document.createElement('div'); o.id='linkag-ov';
   o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(58,58,58,.55);display:flex;align-items:center;justify-content:center;padding:18px';
   o.innerHTML=`<div style="background:#fff;border-radius:16px;padding:18px;max-width:540px;width:100%;max-height:94vh;overflow:auto;box-shadow:var(--shadow-md)">
-    <div style="font-family:'Playfair Display',serif;font-size:19px;margin-bottom:4px">Convite com link de agendamento</div>
-    <div style="font-size:12px;color:var(--mid);margin-bottom:10px">Para: <strong></strong>. O candidato escolhe o horário e a Entrevista La Vie entra sozinha na agenda.</div>
+    <div style="font-family:'Playfair Display',serif;font-size:19px;margin-bottom:4px">${rem?'Link para reagendar a entrevista':'Convite com link de agendamento'}</div>
+    <div style="font-size:12px;color:var(--mid);margin-bottom:10px">Para: <strong></strong>. ${rem?'O candidato escolhe o novo horário, a entrevista antiga é cancelada sozinha e o Google Agenda se atualiza.':'O candidato escolhe o horário e a Entrevista La Vie entra sozinha na agenda.'}</div>
     <textarea style="width:100%;min-height:190px;font-size:13px;line-height:1.45;padding:10px;border:1px solid var(--bege);border-radius:10px;font-family:inherit"></textarea>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap">
       <button class="btn btn-ghost btn-sm" data-a="fechar">Fechar</button>
@@ -2715,16 +2741,17 @@ async function abrirLinkAgendamento(candId){
       <button class="btn btn-sm" data-a="whats" style="background:#25D366;border-color:#25D366;color:#fff">💬 WhatsApp</button>
     </div></div>`;
   o.querySelector('strong').textContent=c.nome+(c.tel?' · '+c.tel:' (sem telefone)');
-  const ta=o.querySelector('textarea'); ta.value=_textoLinkAgendamento(c, link);
+  const ta=o.querySelector('textarea'); ta.value=rem?_textoLinkReagendamento(c, link, agAtual):_textoLinkAgendamento(c, link);
+  const tplReg=rem?'linkReagendamento':'linkAgendamento';
   o.addEventListener('click', ev=>{
     const b=ev.target.closest('button[data-a]');
     if(!b){ if(ev.target===o) o.remove(); return; }
     const txt=ta.value;
     if(b.dataset.a==='fechar') return o.remove();
-    if(b.dataset.a==='copiar'){ navigator.clipboard.writeText(txt).then(()=>{ showToast('📋 Mensagem copiada'); _registrarCobranca(candId,'linkAgendamento','mensagem copiada'); }).catch(()=>alert('Não foi possível copiar.')); return; }
-    if(b.dataset.a==='whats'){ if(!c.tel){ alert('Este candidato não tem telefone cadastrado.'); return; } window.open('https://wa.me/'+_fmtTel(c.tel)+'?text='+encodeURIComponent(txt),'_blank'); o.remove(); showToast('💬 WhatsApp aberto com a mensagem pronta'); _registrarCobranca(candId,'linkAgendamento','WhatsApp'); return; }
+    if(b.dataset.a==='copiar'){ navigator.clipboard.writeText(txt).then(()=>{ showToast('📋 Mensagem copiada'); _registrarCobranca(candId,tplReg,'mensagem copiada'); }).catch(()=>alert('Não foi possível copiar.')); return; }
+    if(b.dataset.a==='whats'){ if(!c.tel){ alert('Este candidato não tem telefone cadastrado.'); return; } window.open('https://wa.me/'+_fmtTel(c.tel)+'?text='+encodeURIComponent(txt),'_blank'); o.remove(); showToast('💬 WhatsApp aberto com a mensagem pronta'); _registrarCobranca(candId,tplReg,'WhatsApp'); return; }
     if(b.dataset.a==='email'){ if(!c.email){ alert('Este candidato não tem e-mail cadastrado.'); return; } const v=getVagas().find(x=>x.id===c.vagaId);
-      window.open('mailto:'+encodeURIComponent(c.email)+'?subject='+encodeURIComponent('Vamos marcar sua entrevista'+(v?' | '+v.titulo:'')+' | La Vie Consultoria')+'&body='+encodeURIComponent(txt),'_blank'); o.remove(); showToast('✉ E-mail aberto com a mensagem pronta'); _registrarCobranca(candId,'linkAgendamento','e-mail'); }
+      window.open('mailto:'+encodeURIComponent(c.email)+'?subject='+encodeURIComponent((rem?'Reagendamento da sua entrevista':'Vamos marcar sua entrevista')+(v?' | '+v.titulo:'')+' | La Vie Consultoria')+'&body='+encodeURIComponent(txt),'_blank'); o.remove(); showToast('✉ E-mail aberto com a mensagem pronta'); _registrarCobranca(candId,tplReg,'e-mail'); }
   });
   document.body.appendChild(o);
 }
@@ -3776,7 +3803,7 @@ function desistiuCard(id){
 function menuMensagens(id){
   const c=getCands().find(x=>x.id===id);if(!c)return;
   document.getElementById('menu-msg-nome').textContent=c.nome;
-  document.getElementById('menu-msg-list').innerHTML=(isClienteExterno()?'':`<button class="btn btn-primary" style="width:100%;justify-content:flex-start;margin-bottom:10px" onclick="closeModal('modal-menu-msg');abrirLinkAgendamento('${id}')">📅 Convite com link de agendamento</button>`)+MSG_MENU.map(k=>`<button class="btn btn-ghost" style="width:100%;justify-content:flex-start;margin-bottom:6px" onclick="closeModal('modal-menu-msg');abrirMensagem('${id}','${k}')">💬 ${MSG_TEMPLATES[k].nome}</button>`).join('')
+  document.getElementById('menu-msg-list').innerHTML=(isClienteExterno()?'':`<button class="btn btn-primary" style="width:100%;justify-content:flex-start;margin-bottom:10px" onclick="closeModal('modal-menu-msg');abrirLinkAgendamento('${id}')">📅 Convite com link de agendamento</button>`+(_agEntrevistaLaVieAtiva(id)?`<button class="btn btn-primary" style="width:100%;justify-content:flex-start;margin-bottom:10px;background:#8A6A3A;border-color:#8A6A3A" onclick="closeModal('modal-menu-msg');abrirLinkAgendamento('${id}','remarcar')">🔁 Link para reagendar a entrevista</button>`:''))+MSG_MENU.map(k=>`<button class="btn btn-ghost" style="width:100%;justify-content:flex-start;margin-bottom:6px" onclick="closeModal('modal-menu-msg');abrirMensagem('${id}','${k}')">💬 ${MSG_TEMPLATES[k].nome}</button>`).join('')
    +`<div style="border-top:1px solid var(--bege);margin:8px 0"></div>`
    +`<button class="btn btn-ghost" style="width:100%;justify-content:flex-start;color:var(--red)" onclick="closeModal('modal-menu-msg');abrirMensagem('${id}','feedbackNegTriagem')">✗ Feedback negativo (triagem)</button>`
    +`<button class="btn btn-ghost" style="width:100%;justify-content:flex-start;color:var(--red);margin-top:6px" onclick="closeModal('modal-menu-msg');abrirMensagem('${id}','feedbackNegEntrevista')">✗ Feedback negativo (após entrevista)</button>`;
@@ -6120,6 +6147,8 @@ async function _registrarCobranca(candId, tplKey, canal){
     reg={ tipo:'cobranca', etapaCobrada:c.etapa, data:new Date().toISOString(), obs:`Cobrança do ${oque} enviada por ${canal}.`, usuario:getUserName() };
   } else if(tplKey==='avisoFinal24h'){
     reg={ tipo:'cobranca', etapaCobrada:c.etapa, avisoFinal:true, data:new Date().toISOString(), obs:`Último aviso enviado por ${canal}: sem resposta em 24 horas, a candidatura será encerrada.`, usuario:getUserName() };
+  } else if(tplKey==='linkReagendamento'){
+    reg={ tipo:'observacao', data:new Date().toISOString(), obs:`Link para reagendar a Entrevista La Vie enviado por ${canal}.`, usuario:getUserName() };
   } else if(_CONVITE_TPLS[tplKey]){
     reg={ tipo:'convite', etapaCobrada:c.etapa, oque:_CONVITE_TPLS[tplKey], data:new Date().toISOString(), obs:`Convite para ${_CONVITE_TPLS[tplKey]} enviado por ${canal}.`, usuario:getUserName() };
   }

@@ -43,6 +43,7 @@
   .btn-escuro{background:var(--dark);color:var(--white)}
   .btn-claro{background:transparent;color:var(--dark)}
   .btn[disabled]{opacity:.5;cursor:wait}
+  .info{background:#f3ede3;color:#5a4a33;border-radius:8px;padding:0.8rem 1rem;margin-top:1.2rem;font-size:0.9rem}
   .aviso{background:#fbeae7;color:#8a2d20;border-radius:8px;padding:0.8rem 1rem;margin-top:1.2rem;font-size:0.9rem;font-weight:400}
   .link-sala{word-break:break-all;color:var(--dark);font-weight:500}
   .rodape{border-top:1px solid var(--border);padding:1.4rem 0;font-size:0.75rem;color:var(--muted)}
@@ -82,7 +83,7 @@
 
   function telaMarcada(d){
     const sala=d.link?`<p>Link da sala:<br><a class="link-sala" href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.link)}</a></p>`:'';
-    tela(`<h1>Entrevista marcada, ${esc(d.nome||'')}!</h1>
+    tela(`<h1>${d.remarcada?'Entrevista remarcada':'Entrevista marcada'}, ${esc(d.nome||'')}!</h1>
       <div class="caixa">
         <p class="grande">${quando(d.data,d.hora)}</p>
         <p>Online${d.vaga?' · vaga de '+esc(d.vaga):''}</p>
@@ -100,14 +101,16 @@
     const porDia={}; hs.forEach(h=>{ (porDia[h.data]=porDia[h.data]||[]).push(h.hora); });
     const dias=Object.keys(porDia).sort().map(dia=>`<section class="dia"><h2>${esc(diaSemana(dia).replace(/^./,c=>c.toUpperCase()))}, ${esc(diaMes(dia))}</h2><div class="horas">${
       porDia[dia].map(h=>`<button class="hora" data-d="${esc(dia)}" data-h="${esc(h)}">${esc(h)}</button>`).join('')}</div></section>`).join('');
-    tela(`<h1>Olá, ${esc(d.nome)}! Escolha o melhor horário.</h1>
+    const remTxt=d.remarcar?`<div class="info">Você vai remarcar a entrevista de ${quando(d.remarcar.data,d.remarcar.hora)}. Ao confirmar o novo horário, o antigo é cancelado.</div>`:'';
+    tela(`<h1>Olá, ${esc(d.nome)}! ${d.remarcar?'Escolha o novo horário.':'Escolha o melhor horário.'}</h1>
+      ${remTxt}
       <p class="lead">Entrevista online${d.vaga?' para a vaga de <strong>'+esc(d.vaga)+'</strong>':''}, de uns ${esc(d.duracao||30)} minutos, com a Chrys, da La Vie Consultoria.</p>
       ${aviso?`<div class="aviso">${esc(aviso)}</div>`:''}
       ${dias}`);
     app.querySelectorAll('.hora').forEach(b=>b.addEventListener('click',()=>telaConfirmar(b.dataset.d,b.dataset.h)));
   }
   function telaConfirmar(dia,hora){
-    tela(`<h1>Confirmar o horário?</h1>
+    tela(`<h1>${dados.remarcar?'Confirmar o novo horário?':'Confirmar o horário?'}</h1>
       <div class="caixa"><p class="grande">${quando(dia,hora)}</p><p>Entrevista online${dados.vaga?' · vaga de '+esc(dados.vaga):''}</p>
       <div class="botoes"><button class="btn btn-escuro" id="ok">Confirmar</button><button class="btn btn-claro" id="voltar">Escolher outro</button></div></div>`);
     document.getElementById('voltar').onclick=()=>telaLista();
@@ -116,7 +119,7 @@
       ok.disabled=true; ok.textContent='Marcando…';
       try{
         const r=await rpc('lv_agendamento_marcar',{p_token:token,p_data:dia,p_hora:hora});
-        if(r.status==='ok'){ telaMarcada({nome:dados.nome,vaga:dados.vaga,data:r.data,hora:r.hora,link:r.link}); return; }
+        if(r.status==='ok'){ telaMarcada({nome:dados.nome,vaga:dados.vaga,data:r.data,hora:r.hora,link:r.link,remarcada:!!r.remarcada}); return; }
         if(r.erro==='ocupado'){ await carregar('Esse horário acabou de ser escolhido por outra pessoa. Escolha outro, por favor.'); return; }
         if(r.erro==='ja_tem'){ tela(`<h1>Você já tem entrevista marcada</h1><div class="caixa"><p class="grande">${quando(r.data,r.hora)}</p>${falarComChrys()}</div>`); return; }
         await carregar();
