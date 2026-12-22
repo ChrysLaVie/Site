@@ -1852,8 +1852,8 @@ function _agListaItemHtml(e){
     const statusTag=res?` · <strong>${AG_RES_LABEL[res]}</strong>`:(e.status&&e.status!=='agendada'?` · ${e.status}`:'');
     const cand=getCands().find(x=>x.id===e.candidatoId)||{};
     const contato=[
-      cand.tel?`<span onclick="event.stopPropagation();copiarContato('${cand.tel.replace(/'/g,"")}','Telefone')" style="cursor:pointer;border-bottom:1px dotted var(--mid)" title="Clique para copiar">📞 ${escapeHtmlAg(cand.tel)}</span>`:'',
-      cand.email?`<span onclick="event.stopPropagation();copiarContato('${cand.email.replace(/'/g,"")}','E-mail')" style="cursor:pointer;border-bottom:1px dotted var(--mid)" title="Clique para copiar">✉ ${escapeHtmlAg(cand.email)}</span>`:''
+      cand.tel?`<span data-v="${lvEsc(cand.tel)}" onclick="event.stopPropagation();copiarContato(this.dataset.v,'Telefone')" style="cursor:pointer;border-bottom:1px dotted var(--mid)" title="Clique para copiar">📞 ${escapeHtmlAg(cand.tel)}</span>`:'',
+      cand.email?`<span data-v="${lvEsc(cand.email)}" onclick="event.stopPropagation();copiarContato(this.dataset.v,'E-mail')" style="cursor:pointer;border-bottom:1px dotted var(--mid)" title="Clique para copiar">✉ ${escapeHtmlAg(cand.email)}</span>`:''
     ].filter(Boolean).join(' &nbsp;·&nbsp; ');
     return `<div class="ag-lista-item${res?' res-'+res:''}" onclick="abrirAgendaModal('${e.id}')">
       <div class="ag-lista-date"><div class="d">${parseInt(d)}</div><div class="m">${AG_MES_ABREV[parseInt(m)-1]}</div></div>
@@ -1958,7 +1958,9 @@ function copiarContato(valor,rotulo){
     .catch(()=>prompt('Copie o '+rotulo.toLowerCase()+':',valor));
 }
 
-function escapeHtmlAg(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escapeHtmlAg(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+// Escapa texto vindo do banco antes de entrar em HTML ou em atributo (inclui aspas).
+function lvEsc(s){ return String(s==null?'':s).replace(/[&<>"'`]/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[ch])); }
 
 // Monta link "Adicionar ao Google Agenda" (render). versao: 'interna' (com obs/link) ou 'candidato' (limpa)
 function gcalLink(a, versao){
@@ -3668,7 +3670,7 @@ function abrirMensagem(candId,tplKey){
   _msgCtx={candId,tplKey};
   // Último aviso (24h): registra no histórico já ao escolher a mensagem (pedido da Chrys, 22/11/2026).
   if(tplKey==='avisoFinal24h'){ _msgCtx.registrado=true; _registrarCobranca(candId,'avisoFinal24h','mensagem pronta do painel'); }
-  let corpo=`<div style="font-weight:700;font-size:15px;margin-bottom:4px">${tpl.nome}</div><div style="font-size:12px;color:var(--mid);margin-bottom:14px">Para: <strong>${c.nome}</strong>${c.tel?` · ${c.tel}`:' · (sem telefone)'}</div>`;
+  let corpo=`<div style="font-weight:700;font-size:15px;margin-bottom:4px">${tpl.nome}</div><div style="font-size:12px;color:var(--mid);margin-bottom:14px">Para: <strong>${lvEsc(c.nome)}</strong>${c.tel?` · ${lvEsc(c.tel)}`:' · (sem telefone)'}</div>`;
   if(tpl.campos.length){
     // Se já existe entrevista agendada para este candidato, puxa os dados de lá
     // em vez de obrigar a digitar tudo de novo.
@@ -4137,7 +4139,7 @@ function renderCandidatos() {
     const ult=_ultimaAtualizacao(c);
     const ultTxt=ult?String(ult.texto).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'):'';
     const entrevTit=nE?` title="${nE} entrevista${nE>1?'s':''} registrada${nE>1?'s':''}"`:'';
-    return `<tr><td><strong class="cand-nome" onclick="moverCandidato('${c.id}')" title="Abrir cadastro">${c.nome}</strong>${_alertaFaltasHtml(c)}${ult?`<span class="cand-ult" title="${_dataHoraBR(ult.data)} · ${ultTxt}">${_dataBR(String(ult.data).slice(0,10)).slice(0,5)} · ${ultTxt}</span>`:''}</td><td style="font-size:12px">${vaga?vaga.titulo:'—'}</td><td><span class="tag tag-${tag}"${entrevTit}>${label}</span></td><td>${_candFasesHtml(c,vaga,entrevistas)}</td><td style="font-size:12px;color:var(--mid);white-space:nowrap">${dt}</td><td>${acoes}</td></tr>`;
+    return `<tr><td><strong class="cand-nome" onclick="moverCandidato('${c.id}')" title="Abrir cadastro">${lvEsc(c.nome)}</strong>${_alertaFaltasHtml(c)}${ult?`<span class="cand-ult" title="${_dataHoraBR(ult.data)} · ${ultTxt}">${_dataBR(String(ult.data).slice(0,10)).slice(0,5)} · ${ultTxt}</span>`:''}</td><td style="font-size:12px">${vaga?vaga.titulo:'—'}</td><td><span class="tag tag-${tag}"${entrevTit}>${label}</span></td><td>${_candFasesHtml(c,vaga,entrevistas)}</td><td style="font-size:12px;color:var(--mid);white-space:nowrap">${dt}</td><td>${acoes}</td></tr>`;
   }).join('');
 }
 // ── Material, fases e match à vista na lista de Candidatos (15/11/2026) ──────
@@ -4557,7 +4559,7 @@ function renderDocsList(){
     return `<div style="display:flex;align-items:center;gap:8px;background:${it.principal?'var(--cream)':'#F3F1EC'};border:1px solid var(--bege);border-radius:8px;padding:7px 10px;${it.principal?'':'opacity:.75'}">
       <span style="font-size:16px">${icon(d.tipo||d.nome)}</span>
       <a href="#" onclick="abrirDocumento(${it.i});return false" title="${esc(d.nome)}" style="flex:1;min-width:0;font-size:12px;color:var(--charcoal);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(titulo)}${sub?`<span style="color:var(--light)"> · ${esc(sub)}</span>`:''}${it.principal?'':'<span style="color:var(--light)"> · versão anterior</span>'}${d.arquivado?'<span title="Arquivo guardado no Google Drive da La Vie. Abre só na conta chrys@." style="color:var(--taupe,#8C7462)"> · no Drive</span>':''}</a>
-      <span style="font-size:10px;color:var(--light);white-space:nowrap">${data}${d.tamanho?' · '+d.tamanho:''}</span>
+      <span style="font-size:10px;color:var(--light);white-space:nowrap">${lvEsc(data)}${d.tamanho?' · '+lvEsc(d.tamanho):''}</span>
       ${externo?'':`<button onclick="removerDoc(${it.i})" title="Remover" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:13px">✕</button>`}
     </div>`;
   };
@@ -6168,7 +6170,7 @@ function _blocoInativosPendentes(itens){
   const linhas=_inativosPendentes.map((it,i)=>`
     <label style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bege);font-size:13px;cursor:pointer">
       <input type="checkbox" class="inativo-chk" data-i="${i}" checked>
-      <span style="flex:1;min-width:0"><strong>${it.c.nome}</strong> <span style="color:var(--mid)">· ${it.vaga?it.vaga.titulo:''}</span><br>
+      <span style="flex:1;min-width:0"><strong>${lvEsc(it.c.nome)}</strong> <span style="color:var(--mid)">· ${it.vaga?it.vaga.titulo:''}</span><br>
       <span style="font-size:11.5px;color:var(--mid)">${it.sub} · ${it.cobTxt}</span></span>
     </label>`);
   // 22/11/2026: mostra os 5 primeiros; o resto abre em "Ver todos" (todos continuam marcados).
@@ -6286,7 +6288,7 @@ function renderAcoesPendentes(){
     <div class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;border-left:4px solid ${cor[it.nivel]}" onclick="moverCandidato('${it.c.id}')">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
         <div style="min-width:0">
-          <strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${it.c.nome}</strong>
+          <strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${lvEsc(it.c.nome)}</strong>
           <span style="font-size:12px;color:var(--mid)">${it.vaga?it.vaga.titulo:'Sem vaga vinculada'}${it.vaga&&it.vaga.gestor?' · '+it.vaga.gestor:''}</span>
         </div>
         <span title="dias úteis nesta etapa" style="background:${bg[it.nivel]};color:${cor[it.nivel]};padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap;flex-shrink:0">${it.dias}d úteis</span>
@@ -6543,7 +6545,7 @@ function _blocoDossiesPendentes(){
     const para = g.vaga.responsavelEmail ? `para ${g.vaga.responsavelEmail}` : 'cadastre o e-mail do responsável';
     return `<div class="card" style="padding:14px 18px;margin:0 0 10px;border-left:4px solid #0B7A66;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
       <div style="min-width:0"><strong>Enviar dossiê ao responsável</strong>
-        <div style="font-size:12.5px;color:var(--mid);margin-top:2px">${g.vaga.titulo} · ${g.itens.length} ${g.itens.length===1?'perfil':'perfis'}: ${nomes} · ${para}</div></div>
+        <div style="font-size:12.5px;color:var(--mid);margin-top:2px">${lvEsc(g.vaga.titulo)} · ${g.itens.length} ${g.itens.length===1?'perfil':'perfis'}: ${lvEsc(nomes)} · ${lvEsc(para)}</div></div>
       <button class="btn btn-primary btn-sm" onclick="abrirEnvioDossie('${g.vaga.id}')">Preparar e-mail</button>
     </div>`;
   }).join('');
@@ -6574,12 +6576,12 @@ function abrirEnvioDossie(vagaId){
   m.innerHTML = `<div class="modal" style="max-width:720px">
     <div class="modal-header"><div class="modal-title">Enviar dossiê ao responsável</div><button class="modal-close" onclick="closeModal('modal-envio-dossie')">✕</button></div>
     <div class="form-grid">
-      <div class="form-field" style="grid-column:1/-1"><label>Para (responsável da vaga)</label><input id="ed-para" type="email" value="${vaga.responsavelEmail||''}" placeholder="email@empresa.com.br"></div>
-      <div class="form-field" style="grid-column:1/-1"><label>Assunto</label><input id="ed-assunto" value="${vaga.titulo} · ${n===1?'perfil aprovado':'perfis aprovados'} para a entrevista final"></div>
+      <div class="form-field" style="grid-column:1/-1"><label>Para (responsável da vaga)</label><input id="ed-para" type="email" value="${lvEsc(vaga.responsavelEmail||'')}" placeholder="email@empresa.com.br"></div>
+      <div class="form-field" style="grid-column:1/-1"><label>Assunto</label><input id="ed-assunto" value="${lvEsc(vaga.titulo)} · ${n===1?'perfil aprovado':'perfis aprovados'} para a entrevista final"></div>
       <div class="form-field" style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0"><input type="checkbox" id="ed-mais" checked style="width:auto" onchange="document.getElementById('ed-corpo').value=_textoEnvioDossie(_envioDossie.vaga,_envioDossie.itens,this.checked)"> Ainda vou apresentar mais perfis nesta vaga</label></div>
       <div class="form-field" style="grid-column:1/-1"><label>Texto do e-mail (a assinatura entra automaticamente)</label><textarea id="ed-corpo" style="min-height:260px;line-height:1.5">${_textoEnvioDossie(vaga, itens, true).replace(/</g,'&lt;')}</textarea></div>
       <div class="form-field" style="grid-column:1/-1"><label>Anexos</label>
-        ${itens.map((p,i) => `<label style="display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0;margin-top:4px"><input type="checkbox" class="ed-anexo" data-i="${i}" checked style="width:auto"> ${p.doc.nome} · ${p.c.nome}</label>`).join('')}
+        ${itens.map((p,i) => `<label style="display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0;margin-top:4px"><input type="checkbox" class="ed-anexo" data-i="${i}" checked style="width:auto"> ${lvEsc(p.doc.nome)} · ${lvEsc(p.c.nome)}</label>`).join('')}
       </div>
     </div>
     <div id="ed-status" style="font-size:12.5px;color:var(--mid);margin:4px 0 12px"></div>
