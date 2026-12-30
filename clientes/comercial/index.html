@@ -691,7 +691,7 @@ function mMaterial(id){
           const caminho = 'materiais/'+Date.now()+'_'+nomeArquivoSeguro(arq.name);
           const up = await sb.storage.from(BUCKET_MAT).upload(caminho, arq, {contentType: arq.type || undefined, upsert:false});
           if(falhou(up,'enviar o arquivo')) return false;
-          if(m.arquivo_path){ try{ await sb.storage.from(BUCKET_MAT).remove([m.arquivo_path]); }catch(e){} }
+          // O arquivo anterior continua guardado: trocar não apaga nada.
           d.arquivo_path = caminho; d.arquivo_nome = arq.name; d.arquivo_mime = arq.type || null;
         }
         const r = id ? await sb.from('crm_materiais').update(d).eq('id',id).select().single() : await sb.from('crm_materiais').insert(d).select().single();
@@ -985,9 +985,9 @@ document.addEventListener('click', async ev => {
     case 'mat-novo': mMaterial(); break;
     case 'mat-uso': mUso(id); break;
     case 'mat-copiar': { const m = S.materiais.find(x => x.id===id); if(!m) break; aviso((await copiarTexto(m.legenda||'')) ? 'Legenda copiada.' : 'Não foi possível copiar. Abra o material e copie o texto.', false); break; }
-    case 'mat-excluir': confirmar('Excluir material','O registro e o arquivo guardado serão removidos. Prefira Arquivar se quiser só tirar da lista.','Excluir', async () => {
-        const m = S.materiais.find(x => x.id===id); const ok = await excluir('crm_materiais', id, 'materiais', 'o material');
-        if(ok!==false && m && m.arquivo_path){ try{ await sb.storage.from(BUCKET_MAT).remove([m.arquivo_path]); }catch(e){} } }); break;
+    case 'mat-excluir': confirmar('Excluir material','O registro será excluído (título, legenda e usos). O arquivo enviado continua guardado. Prefira Arquivar se quiser só tirar da lista.','Excluir', async () => {
+        // Excluir tira só o registro. O arquivo continua guardado.
+        await excluir('crm_materiais', id, 'materiais', 'o material'); }); break;
     case 'uso-add': ev.preventDefault(); $('mt-usos').insertAdjacentHTML('beforeend', linhaUso({em:hojeISO()})); break;
     case 'uso-remover': ev.preventDefault(); el.closest('[data-uso]').remove(); break;
     case 'item-add': ev.preventDefault(); $('o-itens').insertAdjacentHTML('beforeend', linhaItem({})); break;

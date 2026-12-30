@@ -4937,10 +4937,11 @@ async function abrirDocumentoCliente(path, nome){
 async function removerDocCliente(id){
   const doc=_docsClienteCache.find(d=>d.id===id); if(!doc)return;
   if(!confirm('Remover "'+(doc.titulo||doc.nome_arquivo)+'"?'))return;
-  if(!(typeof DEMO_MODE!=='undefined' && DEMO_MODE) && doc.path){
-    try{ await sb.storage.from(DOC_CLI_BUCKET).remove([doc.path]); }catch(e){}
-  }
-  try{ await sb.from('documentos_cliente').delete().eq('id',id); }catch(e){}
+  // O ✕ só tira o documento da lista. O arquivo continua guardado.
+  try{
+    const {error}=await sb.from('documentos_cliente').delete().eq('id',id);
+    if(error) throw error;
+  }catch(e){ alert('Não foi possível remover o documento da lista: '+(e.message||e)); }
   renderDocumentosCliente();
 }
 
