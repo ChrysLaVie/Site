@@ -249,15 +249,16 @@ const PUBLICOS = [['pj','Empresas'],['pf','Pessoas'],['ambos','Empresas e pessoa
 const STATUS_PROD = [['ativo','Ativo'],['em_formatacao','Em formatação'],['inativo','Inativo']];
 const TIPOS_ATIV = [['nota','Anotação'],['contato','Contato'],['reuniao','Reunião']];
 const ORIGENS = ['Indicação','WhatsApp','Site (formulário de empresas)','Teste Vocacional','Instagram','LinkedIn','Grupo de vagas','Cliente atual','Parceiro','Evento','Outro'];
-const ABAS = [['hoje','Hoje'],['funil','Funil'],['contas','Contas'],['candidatos','Candidatos'],['propostas','Propostas'],['catalogo','Catálogo'],['materiais','Materiais'],['canais','Canais']];
+const ABAS = [['hoje','Hoje'],['funil','Funil'],['contas','Contas'],['candidatos','Candidatos'],['propostas','Propostas'],['recebimentos','Recebimentos'],['catalogo','Catálogo'],['materiais','Materiais'],['canais','Canais']];
 const PROD_CANAL = [['nenhum','Só vagas'],['pj','Produtos para empresas'],['pf','Produtos para pessoas'],['ambos','Produtos para empresas e pessoas']];
 const PROD_CANAL_CHIP = {nenhum:'o', pj:'', pf:'b', ambos:'a'};
 const CANAIS = ['WhatsApp','Instagram','LinkedIn','Facebook','Telegram','E-mail','Site','Outro'];
 const TIPOS_MAT = [['arte','Arte'],['video','Vídeo'],['texto','Texto'],['documento','Documento']];
 const BUCKET_MAT = 'crm-materiais';
+const SERVICOS = ['Recrutamento e Seleção','Contábil','Consultoria','Carreira','Mentoria'];
 
-const S = { aba:'hoje', perfil:null, contas:[], contatos:[], produtos:[], opps:[], itens:[], propostas:[], atividades:[], pagamentos:[], materiais:[], urls:{}, canais:[], cands:null, candsCarga:false,
-            f:{ cand:{q:'',area:'',sit:'livre',ate:100},  contas:{q:'',sit:'',tipo:'',ocultas:false}, propostas:{q:'',status:'abertas'}, funil:{q:'',fechadas:false}, cat:{linha:'',status:''}, mat:{q:'',canal:'',arquivados:false}, canais:{uso:'',inativos:false} } };
+const S = { aba:'hoje', perfil:null, contas:[], contatos:[], produtos:[], opps:[], itens:[], propostas:[], atividades:[], pagamentos:[], vagasTit:new Map(), materiais:[], urls:{}, canais:[], cands:null, candsCarga:false,
+            f:{ cand:{q:'',area:'',sit:'livre',ate:100},  contas:{q:'',sit:'',tipo:'',serv:'',ocultas:false}, receb:{q:'',st:'aberto',serv:''}, propostas:{q:'',status:'abertas'}, funil:{q:'',fechadas:false}, cat:{linha:'',status:''}, mat:{q:'',canal:'',arquivados:false}, canais:{uso:'',inativos:false} } };
 
 // ── utilidades ──────────────────────────────────────────────────────────────
 const $ = id => document.getElementById(id);
@@ -311,7 +312,9 @@ async function carregar(){
   const erro = rs.find(r => r.error);
   if(erro){ console.error('[CRM] carga', erro.error); aviso('Não foi possível carregar os dados. '+(erro.error.message||''), true); }
   [S.contas,S.contatos,S.produtos,S.opps,S.itens,S.propostas,S.atividades] = rs.map(r => r.data || []);
-  try{ const p = await sb.from('pagamentos').select('empresa_id,status,valor,vencimento'); S.pagamentos = p.data || []; }catch(e){ S.pagamentos=[]; }
+  try{ const [ps, vs] = await Promise.all([lerTudo('pagamentos','id,empresa_id,conta_id,vaga_id,contrato_id,parcela,pct,valor,vencimento,status,pago_em,obs,origem,servico,descricao'), lerTudo('vagas','id,titulo')]);
+    S.pagamentos = ps; S.vagasTit = new Map(vs.map(v => [v.id, v.titulo])); S.pagErro = false;
+  }catch(e){ console.error('[CRM] recebimentos', e); S.pagamentos=[]; S.pagErro = true; }
   const m = await sb.from('crm_materiais').select('*').order('criado_em',{ascending:false});
   if(m.error){ console.error('[CRM] materiais', m.error); S.materiais = []; } else S.materiais = m.data || [];
   await assinarArquivos(S.materiais.map(x => x.arquivo_path).filter(Boolean));
@@ -332,7 +335,7 @@ function pendenciasHoje(){ const h=hojeISO(); return S.opps.filter(o => visivel(
 function render(){
   const n = pendenciasHoje();
   $('tabs').innerHTML = ABAS.map(a => '<button class="tab'+(S.aba===a[0]?' on':'')+'" data-act="aba" data-id="'+a[0]+'">'+a[1]+(a[0]==='hoje'&&n?'<span class="n">'+n+'</span>':'')+'</button>').join('');
-  const v = {hoje:vHoje, funil:vFunil, contas:vContas, candidatos:vCandidatos, propostas:vPropostas, catalogo:vCatalogo, materiais:vMateriais, canais:vCanais}[S.aba];
+  const v = {hoje:vHoje, funil:vFunil, contas:vContas, candidatos:vCandidatos, propostas:vPropostas, recebimentos:vRecebimentos, catalogo:vCatalogo, materiais:vMateriais, canais:vCanais}[S.aba];
   $('view').innerHTML = v();
   if(S.drawer) abrirConta(S.drawer, true);
 }
@@ -394,13 +397,13 @@ function vFunil(){
 // ── CONTAS ──────────────────────────────────────────────────────────────────
 function vContas(){
   const f=S.f.contas, q=f.q.toLowerCase();
-  const lista = S.contas.filter(c => (f.ocultas || !c.oculta) && (!f.sit || c.situacao===f.sit) && (!f.tipo || c.tipo===f.tipo)
+  const lista = S.contas.filter(c => (f.ocultas || !c.oculta) && (!f.sit || c.situacao===f.sit) && (!f.tipo || c.tipo===f.tipo) && (!f.serv || servicosDe(c).includes(f.serv))
     && (!q || (c.nome+' '+(c.segmento||'')+' '+(c.cidade||'')+' '+S.contatos.filter(k => k.conta_id===c.id).map(k => k.nome).join(' ')).toLowerCase().includes(q)));
   return '<div class="head"><div><div class="h1">Contas e <em>contatos</em></div><div class="sub">Empresas e pessoas com quem a La Vie tem relação comercial.</div></div><button class="btn" data-act="conta-nova">Nova conta</button></div><span class="filete"></span>'
-  + '<div class="tools"><input class="inp" placeholder="Buscar por nome, segmento ou contato" value="'+esc(f.q)+'" data-in="contas.q"><select class="sel" data-in="contas.sit">'+opts(SITUACOES,f.sit,'Todas as situações')+'</select><select class="sel" data-in="contas.tipo">'+opts([['pj','Empresas'],['pf','Pessoas']],f.tipo,'Empresas e pessoas')+'</select><label class="chk" style="margin:0"><input type="checkbox" data-in="contas.ocultas" '+(f.ocultas?'checked':'')+'>Mostrar ocultas</label></div>'
+  + '<div class="tools"><input class="inp" placeholder="Buscar por nome, segmento ou contato" value="'+esc(f.q)+'" data-in="contas.q"><select class="sel" data-in="contas.sit">'+opts(SITUACOES,f.sit,'Todas as situações')+'</select><select class="sel" data-in="contas.tipo">'+opts([['pj','Empresas'],['pf','Pessoas']],f.tipo,'Empresas e pessoas')+'</select><select class="sel" data-in="contas.serv">'+opts(SERVICOS,f.serv,'Todos os serviços')+'</select><label class="chk" style="margin:0"><input type="checkbox" data-in="contas.ocultas" '+(f.ocultas?'checked':'')+'>Mostrar ocultas</label></div>'
   + '<div class="card tbl-w"><table><thead><tr><th>Conta</th><th>Situação</th><th>Contato principal</th><th>Em aberto</th><th>Último registro</th></tr></thead><tbody>'
   + (lista.map(c => { const ks=S.contatos.filter(k => k.conta_id===c.id), k=ks.find(x => x.decisor)||ks[0]; const ab=S.opps.filter(o => o.conta_id===c.id && oppAberta(o)).length; const ult=S.atividades.find(a => a.conta_id===c.id);
-      return '<tr class="clk" data-act="conta" data-id="'+c.id+'"><td><div class="t">'+esc(c.nome)+(c.oculta?' <span class="chip o">Oculta</span>':'')+(c.conferir?' <span class="chip b">Conferir</span>':'')+'</div><div class="m">'+esc([c.tipo==='pf'?'Pessoa':'Empresa', c.segmento, c.cidade].filter(Boolean).join(' · '))+'</div></td><td><span class="chip '+SIT_CHIP[c.situacao]+'">'+esc(nome(SITUACOES,c.situacao))+'</span></td><td>'+(k?'<div>'+esc(k.nome)+'</div><div class="m">'+esc(k.cargo||'')+'</div>':'<span class="m">Sem contato</span>')+'</td><td>'+(ab||'<span class="m">0</span>')+'</td><td class="m">'+(ult?fmtData(ult.em):'')+'</td></tr>'; }).join('')
+      return '<tr class="clk" data-act="conta" data-id="'+c.id+'"><td><div class="t">'+esc(c.nome)+(c.oculta?' <span class="chip o">Oculta</span>':'')+(c.conferir?' <span class="chip b">Conferir</span>':'')+'</div><div class="m">'+esc([c.tipo==='pf'?'Pessoa':'Empresa', c.segmento, c.cidade].filter(Boolean).join(' · '))+'</div></td><td><span class="chip '+SIT_CHIP[c.situacao]+'">'+esc(nome(SITUACOES,c.situacao))+'</span>'+(servicosDe(c).length?'<div class="m" style="margin-top:4px">'+esc(servicosDe(c).join(', '))+'</div>':'')+'</td><td>'+(k?'<div>'+esc(k.nome)+'</div><div class="m">'+esc(k.cargo||'')+'</div>':'<span class="m">Sem contato</span>')+'</td><td>'+(ab||'<span class="m">0</span>')+'</td><td class="m">'+(ult?fmtData(ult.em):'')+'</td></tr>'; }).join('')
      || '<tr><td colspan="5" class="m">Nenhuma conta encontrada.</td></tr>')
   + '</tbody></table></div>';
 }
@@ -409,15 +412,15 @@ function abrirConta(id, manter){
   const c = conta(id); if(!c){ fecharConta(); return; }
   S.drawer = id;
   const ks=S.contatos.filter(k => k.conta_id===id), os=S.opps.filter(o => o.conta_id===id), ps=S.propostas.filter(p => p.conta_id===id), as=S.atividades.filter(a => a.conta_id===id);
-  const pg = c.empresa_id ? S.pagamentos.filter(p => p.empresa_id===c.empresa_id) : [];
+  const pg = S.pagamentos.filter(p => { const x=pagConta(p); return x && x.id===c.id; });
   const rec = pg.filter(p => p.status==='pago').reduce((s,p) => s+(Number(p.valor)||0),0), pen = pg.filter(p => p.status==='pendente').reduce((s,p) => s+(Number(p.valor)||0),0);
   const dd = (t,v) => v ? '<dt>'+t+'</dt><dd>'+v+'</dd>' : '';
   const st = link(c.site), pu = link(c.pasta_url);
   const html = '<div class="dr-ov" data-act="conta-fechar"></div><aside class="drawer" role="dialog" aria-label="Conta">'
   + '<div class="head" style="align-items:flex-start"><div><div class="eyebrow">'+(c.tipo==='pf'?'Pessoa':'Empresa')+'</div><div class="h1" style="font-size:30px">'+esc(c.nome)+'</div><div style="margin-top:8px"><span class="chip '+SIT_CHIP[c.situacao]+'">'+esc(nome(SITUACOES,c.situacao))+'</span>'+(c.oculta?' <span class="chip o">Oculta</span>':'')+(c.conferir?' <span class="chip b">Conferir</span>':'')+'</div></div><button class="x" data-act="conta-fechar" aria-label="Fechar">&times;</button></div>'
-  + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 20px"><button class="btn sm" data-act="opp-nova" data-id="'+id+'">Nova oportunidade</button><button class="btn sm ghost" data-act="prop-nova" data-id="'+id+'">Nova proposta</button><button class="btn sm ghost" data-act="conta-editar" data-id="'+id+'">Editar conta</button></div>'
-  + '<div class="card" style="padding:18px 20px"><dl class="dl">'+dd('Segmento',esc(c.segmento))+dd('Cidade',esc([c.cidade,c.uf].filter(Boolean).join(' / ')))+dd('CNPJ ou CPF',esc(c.documento))+dd('Origem',esc(c.origem))+dd('Site',st?'<a href="'+esc(st)+'" target="_blank" rel="noopener">'+esc(c.site)+'</a>':esc(c.site))+dd('Instagram',esc(c.instagram))+dd('Pasta',pu?'<a href="'+esc(pu)+'" target="_blank" rel="noopener">Abrir pasta</a>':esc(c.pasta_url))+dd('No sistema R&amp;S',c.empresa_id?esc(c.empresa_id):'')+dd('Observações',c.obs?'<span style="white-space:pre-line">'+esc(c.obs)+'</span>':'')+'</dl>'
-  + (pg.length ? '<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:26px;flex-wrap:wrap"><div><div class="eyebrow">Recebido</div><div style="font-family:var(--serif);font-size:22px;color:var(--ink)">'+brl(rec)+'</div></div><div><div class="eyebrow">A receber</div><div style="font-family:var(--serif);font-size:22px;color:'+(pen?'var(--red-t)':'var(--ink)')+'">'+brl(pen)+'</div></div><div class="m" style="align-self:flex-end;font-size:12px;color:var(--hint)">Do Financeiro do R&amp;S</div></div>' : '')
+  + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 20px"><button class="btn sm" data-act="opp-nova" data-id="'+id+'">Nova oportunidade</button><button class="btn sm ghost" data-act="prop-nova" data-id="'+id+'">Nova proposta</button><button class="btn sm ghost" data-act="receb-novo" data-id="'+id+'">Novo recebimento</button><button class="btn sm ghost" data-act="conta-editar" data-id="'+id+'">Editar conta</button></div>'
+  + '<div class="card" style="padding:18px 20px"><dl class="dl">'+dd('Serviços',esc(servicosDe(c).join(', ')))+dd('Segmento',esc(c.segmento))+dd('Cidade',esc([c.cidade,c.uf].filter(Boolean).join(' / ')))+dd('CNPJ ou CPF',esc(c.documento))+dd('Origem',esc(c.origem))+dd('Site',st?'<a href="'+esc(st)+'" target="_blank" rel="noopener">'+esc(c.site)+'</a>':esc(c.site))+dd('Instagram',esc(c.instagram))+dd('Pasta',pu?'<a href="'+esc(pu)+'" target="_blank" rel="noopener">Abrir pasta</a>':esc(c.pasta_url))+dd('No sistema R&amp;S',c.empresa_id?esc(c.empresa_id):'')+dd('Observações',c.obs?'<span style="white-space:pre-line">'+esc(c.obs)+'</span>':'')+'</dl>'
+  + (pg.length ? '<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:26px;flex-wrap:wrap"><div><div class="eyebrow">Recebido</div><div style="font-family:var(--serif);font-size:22px;color:var(--ink)">'+brl(rec)+'</div></div><div><div class="eyebrow">A receber</div><div style="font-family:var(--serif);font-size:22px;color:'+(pen?'var(--red-t)':'var(--ink)')+'">'+brl(pen)+'</div></div><div style="align-self:flex-end"><button class="link" data-act="receb-ver" data-id="'+id+'">Ver recebimentos</button></div></div>' : '')
   + '</div>'
   + '<div class="h2" style="display:flex;justify-content:space-between;align-items:baseline">Contatos <button class="link" data-act="contato-novo" data-id="'+id+'">Adicionar contato</button></div><div class="card box" style="padding:0">'
   + (ks.map(k => '<div class="item" data-act="contato" data-id="'+k.id+'"><div><div class="t">'+esc(k.nome)+(k.decisor?' <span class="chip d">Decide</span>':'')+'</div><div class="m">'+esc([k.cargo,k.telefone,k.email].filter(Boolean).join(' · '))+'</div>'+(k.obs?'<div class="m">'+esc(k.obs)+'</div>':'')+'</div></div>').join('') || '<div class="empty" style="border:none">Nenhum contato cadastrado.</div>')+'</div>'
@@ -526,6 +529,101 @@ function vPropostas(){
       return '<tr class="clk" data-act="prop" data-id="'+p.id+'"><td><div class="t">'+esc(contaNome(p.conta_id))+'</div><div class="m">'+esc(p.titulo)+(p.destinatario?' · A/C '+esc(p.destinatario):'')+'</div></td><td>'+(fmtData(p.enviada_em)||'<span class="m">Sem data</span>')+'</td><td>'+(va?fmtData(va)+(propVencida(p)?'<br><span class="chip r">Vencida</span>':''):'<span class="m">Não informada</span>')+'</td><td class="num">'+esc(p.valor?brl(p.valor):(p.valor_texto||''))+'</td><td><span class="chip '+PROP_CHIP[p.status]+'">'+esc(nome(STATUS_PROP,p.status))+'</span>'+(p.conferir?' <span class="chip b">Conferir</span>':'')+'</td><td>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener" data-stop="1">Abrir</a>':'<span class="m">'+esc(p.arquivo_nome?'No computador':'')+'</span>')+'</td></tr>'; }).join('')
      || '<tr><td colspan="6" class="m">Nenhuma proposta neste filtro.</td></tr>')
   + '</tbody></table></div>';
+}
+
+// ── RECEBIMENTOS ────────────────────────────────────────────────────────────
+// Todas as parcelas da La Vie, de qualquer serviço. As do R&S nascem no painel de R&S; as demais são
+// lançadas aqui (origem 'crm', sem empresa_id, para nenhum acesso de cliente enxergar). Cancelar não apaga.
+function servicosDe(c){ return Array.isArray(c && c.servicos) ? c.servicos : []; }
+function pagConta(p){ return p.conta_id ? conta(p.conta_id) : (p.empresa_id ? S.contas.find(c => c.empresa_id===p.empresa_id) : null); }
+function pagCliente(p){ const c=pagConta(p); return c ? c.nome : (p.empresa_id||'Cliente não identificado'); }
+function pagServico(p){ return p.servico || (p.origem==='mentoria' ? 'Mentoria' : p.origem==='crm' ? 'Outro' : 'Recrutamento e Seleção'); }
+function pagDesc(p){ const t = p.descricao || (p.vaga_id && S.vagasTit.get(p.vaga_id)) || (p.origem==='mentoria' ? p.obs : ''); return [t, p.parcela ? p.parcela+'ª parcela' : ''].filter(Boolean).join(' · ') || 'Parcela única'; }
+function pagVencido(p){ return p.status==='pendente' && !!p.vencimento && p.vencimento < hojeISO(); }
+function somaPag(l){ return l.reduce((s,p) => s+(Number(p.valor)||0), 0); }
+const PAG_ST = [['aberto','A receber'],['vencido','Vencidos'],['pago','Recebidos'],['cancelada','Cancelados']];
+function vRecebimentos(){
+  const topo = '<div class="head"><div><div class="h1">Recebimentos da <em>La Vie</em></div><div class="sub">Todos os clientes e serviços. As parcelas do R&amp;S entram sozinhas; as demais você lança aqui.</div></div><button class="btn" data-act="receb-novo">Novo recebimento</button></div><span class="filete"></span>';
+  if(S.pagErro) return topo+'<div class="card empty" style="border:1px solid var(--border)">Não foi possível carregar os recebimentos. Atualize a página.</div>';
+  const f=S.f.receb, q=f.q.trim().toLowerCase(), h=hojeISO(), mes=h.slice(0,7), ano=h.slice(0,4);
+  const base = S.pagamentos.filter(p => Number(p.valor)>0);
+  const ab = base.filter(p => p.status==='pendente'), ve = ab.filter(pagVencido), pg = base.filter(p => p.status==='pago' && p.pago_em);
+  const pm = pg.filter(p => p.pago_em.slice(0,7)===mes), pa = pg.filter(p => p.pago_em.slice(0,4)===ano);
+  const st = { aberto:p => p.status==='pendente', vencido:pagVencido, pago:p => p.status==='pago', cancelada:p => p.status==='cancelada' };
+  const lista = base.filter(p => (!f.st || st[f.st](p)) && (!f.serv || pagServico(p)===f.serv) && (!q || (pagCliente(p)+' '+pagDesc(p)).toLowerCase().includes(q)));
+  const ord = p => p.status==='pendente' ? '0'+(p.vencimento||'9999') : null;
+  lista.sort((a,b) => { const x=ord(a), y=ord(b); if(x && y) return x.localeCompare(y) || pagCliente(a).localeCompare(pagCliente(b),'pt-BR'); if(x) return -1; if(y) return 1; return String(b.pago_em||'').localeCompare(String(a.pago_em||'')); });
+  const kpi = (t,l,d) => '<div class="card kpi"><div class="eyebrow">'+t+'</div><div class="v">'+(brl(somaPag(l)))+'</div><div class="d">'+(d||pl(l.length,'parcela','parcelas'))+'</div></div>';
+  return topo
+  + '<div class="kpis">'+kpi('A receber',ab)+kpi('Vencido',ve)+kpi('Recebido no mês',pm)+kpi('Recebido em '+ano,pa)+'</div>'
+  + '<div class="tools" style="margin-top:22px"><input class="inp" placeholder="Buscar por cliente ou descrição" value="'+esc(f.q)+'" data-in="receb.q"><select class="sel" data-in="receb.st">'+opts(PAG_ST,f.st,'Todas as situações')+'</select><select class="sel" data-in="receb.serv">'+opts(SERVICOS,f.serv,'Todos os serviços')+'</select><span class="sub" id="rc-total" style="margin:0">'+pl(lista.length,'parcela','parcelas')+(lista.length?', '+brl(somaPag(lista)):'')+'</span></div>'
+  + '<div class="card tbl-w"><table><thead><tr><th>Cliente</th><th>Serviço</th><th>Vencimento</th><th class="num">Valor</th><th>Situação</th><th></th></tr></thead><tbody>'
+  + (lista.map(p => { const c=pagConta(p), meu=p.origem==='crm';
+      return '<tr class="clk" data-act="'+(meu?'receb':'conta')+'" data-id="'+esc(meu?p.id:(c?c.id:''))+'"><td><div class="t">'+esc(pagCliente(p))+'</div><div class="m">'+esc(pagDesc(p))+'</div></td><td>'+esc(pagServico(p))+'</td><td>'+(p.vencimento?fmtData(p.vencimento):'<span class="m">Sem data</span>')+'</td><td class="num">'+brl(p.valor)+'</td><td>'
+      + (p.status==='pago' ? '<span class="chip g">Recebido'+(p.pago_em?' em '+fmtData(p.pago_em):'')+'</span>' : p.status==='cancelada' ? '<span class="chip o">Cancelado</span>' : pagVencido(p) ? '<span class="chip r">Vencido há '+pl(dias(p.vencimento,h),'dia','dias')+'</span>' : '<span class="chip a">A receber</span>')
+      + '</td><td style="text-align:right">'+(p.status==='pendente' ? '<button class="btn sm" data-act="receb-baixa" data-id="'+esc(p.id)+'">Recebi</button>' : p.status==='pago' ? '<button class="link" data-act="receb-estornar" data-id="'+esc(p.id)+'">Desfazer</button>' : '')+'</td></tr>'; }).join('')
+     || '<tr><td colspan="6" class="m">Nenhum recebimento neste filtro.</td></tr>')
+  + '</tbody></table></div>';
+}
+function mReceb(id, contaId){
+  const p = id ? S.pagamentos.find(x => x.id===id) : {conta_id:contaId||'', status:'pendente'}; if(!p) return;
+  const cs = S.contas.filter(c => !c.oculta || c.id===p.conta_id), sv = servicosDe(conta(p.conta_id));
+  modal(id?'Recebimento':'Novo recebimento',
+    F('Cliente','<select class="sel" id="rc-conta">'+opts(cs.map(c => [c.id,c.nome]),p.conta_id,'Escolha o cliente')+'</select>')
+    +(id?'':'<p class="help">Se o cliente não estiver na lista, cadastre antes em Contas. Parcela de vaga nasce sozinha no R&amp;S: não lance aqui.</p>')
+    +'<div class="row2">'+F('Serviço','<select class="sel" id="rc-serv">'+opts(SERVICOS,p.servico||(sv.length===1?sv[0]:''),'Escolha o serviço')+'</select>')+F('Descrição','<input class="inp" id="rc-desc" value="'+esc(p.descricao)+'" placeholder="Ex.: Diagnóstico fiscal">')+'</div>'
+    +'<div class="row3">'+F('Valor','<input class="inp" id="rc-valor" inputmode="decimal" value="'+esc(p.valor!=null?String(p.valor).replace('.',','):'')+'">')+F('Parcela nº (se houver)','<input class="inp" id="rc-parc" type="number" min="1" value="'+esc(p.parcela==null?'':p.parcela)+'">')+F('Vencimento (se houver)','<input class="inp" id="rc-venc" type="date" value="'+esc(p.vencimento||'')+'">')+'</div>'
+    +(p.status==='cancelada' ? '' : F('Recebido em (deixe vazio se ainda não recebeu)','<input class="inp" id="rc-pago" type="date" max="'+hojeISO()+'" value="'+esc(p.pago_em||'')+'">'))
+    +F('Observações','<textarea class="txa" id="rc-obs">'+esc(p.obs)+'</textarea>'),
+    { extra: !id ? '' : p.status==='cancelada' ? '<button class="btn ghost sm" data-act="receb-reativar" data-id="'+esc(id)+'">Reativar</button>' : '<button class="btn danger sm" data-act="receb-cancelar" data-id="'+esc(id)+'">Cancelar lançamento</button>',
+      salvar: async () => {
+        const v=num(val('rc-valor')), pago=vazio(val('rc-pago')), n=val('rc-parc')===''?null:parseInt(val('rc-parc'),10);
+        const d = { conta_id:vazio(val('rc-conta')), servico:vazio(val('rc-serv')), descricao:vazio(val('rc-desc')), valor:v, parcela:n, vencimento:vazio(val('rc-venc')), obs:vazio(val('rc-obs')) };
+        if(!d.conta_id){ aviso('Escolha o cliente.', true); return false; }
+        if(!d.servico){ aviso('Escolha o serviço.', true); return false; }
+        if(!(v>0)){ aviso('Informe um valor maior que zero.', true); return false; }
+        if(n!=null && !(n>0)){ aviso('O número da parcela começa em 1.', true); return false; }
+        if(pago && pago>hojeISO()){ aviso('A data do recebimento não pode ser futura.', true); return false; }
+        if(p.status!=='cancelada'){ d.status = pago ? 'pago' : 'pendente'; d.pago_em = pago; }
+        const r = id ? await sb.from('pagamentos').update(d).eq('id',id).select().single()
+                     : await sb.from('pagamentos').insert(Object.assign({id:'crm-'+crypto.randomUUID(), origem:'crm'}, d)).select().single();
+        if(falhou(r,'salvar o recebimento')) return false;
+        trocar(S.pagamentos, r.data); aviso('Recebimento salvo.');
+      } });
+}
+// Serve para qualquer parcela, inclusive do R&S. Valor menor que o da parcela gera uma nova com o saldo, como no painel.
+function mBaixa(id){
+  const p = S.pagamentos.find(x => x.id===id); if(!p || p.status!=='pendente') return;
+  modal('Registrar recebimento', '<p style="margin-bottom:14px"><b>'+esc(pagCliente(p))+'</b><br><span class="sub">'+esc(pagDesc(p))+' · '+brl(p.valor)+'</span></p>'
+    +'<div class="row2">'+F('Valor recebido','<input class="inp" id="bx-valor" inputmode="decimal" value="'+esc(String(p.valor).replace('.',','))+'">')+F('Recebido em','<input class="inp" id="bx-em" type="date" max="'+hojeISO()+'" value="'+hojeISO()+'">')+'</div>'
+    +'<p class="help">Se veio só uma parte, informe o valor que entrou. O restante continua a receber.</p>',
+    { rotulo:'Registrar', salvar: async () => {
+        const v=num(val('bx-valor')), em=vazio(val('bx-em')), total=Number(p.valor), antes={status:'pendente', pago_em:null, valor:p.valor, obs:p.obs||null};
+        if(!(v>0)){ aviso('Informe o valor recebido.', true); return false; }
+        if(v>total){ aviso('O valor é maior que o da parcela ('+brl(total)+').', true); return false; }
+        if(!em || em>hojeISO()){ aviso('Informe a data em que recebeu, até hoje.', true); return false; }
+        const saldo = Math.round((total-v)*100)/100, d = {status:'pago', pago_em:em};
+        if(saldo>0){ d.valor = v; d.obs = [p.obs, 'Pagamento parcial: saldo de '+brl(saldo)+' em nova parcela'].filter(Boolean).join(' · '); }
+        const r = await sb.from('pagamentos').update(d).eq('id',id).eq('status','pendente').select().single();
+        if(falhou(r,'registrar o recebimento')) return false;
+        if(saldo>0){
+          const n = await sb.from('pagamentos').insert({ id:id+'-saldo'+Date.now(), empresa_id:p.empresa_id||null, conta_id:p.conta_id||null, vaga_id:p.vaga_id||null, contrato_id:p.contrato_id||null, parcela:p.parcela==null?null:p.parcela, pct:p.pct==null?null:p.pct, origem:p.origem||'rs', servico:p.servico||null, descricao:p.descricao||null, vencimento:p.vencimento||null, valor:saldo, status:'pendente', obs:'Saldo do pagamento parcial de '+fmtData(em) }).select().single();
+          if(n.error){
+            const volta = await sb.from('pagamentos').update(antes).eq('id',id).select().single();
+            console.error('[CRM] saldo', n.error, volta.error);
+            aviso(volta.error ? 'O saldo não foi criado e a parcela ficou como recebida. Confira antes de repetir.' : 'Não foi possível registrar o pagamento parcial. Nada mudou.', true);
+            if(volta.error) trocar(S.pagamentos, r.data);
+            return false;
+          }
+          trocar(S.pagamentos, n.data);
+        }
+        trocar(S.pagamentos, r.data); aviso(saldo>0 ? 'Recebido. Ficou um saldo de '+brl(saldo)+'.' : 'Recebimento registrado.');
+      } });
+}
+async function mudarPag(id, d, msg){
+  const r = await sb.from('pagamentos').update(d).eq('id',id).select().single();
+  if(falhou(r,'alterar o recebimento')) return false;
+  trocar(S.pagamentos, r.data); aviso(msg);
 }
 
 // ── CATÁLOGO ────────────────────────────────────────────────────────────────
@@ -680,11 +778,12 @@ function mConta(id){
     +'<div class="row3">'+F('Segmento','<input class="inp" id="c-seg" value="'+esc(c.segmento)+'">')+F('Cidade','<input class="inp" id="c-cid" value="'+esc(c.cidade)+'">')+F('UF','<input class="inp" id="c-uf" maxlength="2" value="'+esc(c.uf)+'">')+'</div>'
     +'<div class="row2">'+F('CNPJ ou CPF (opcional)','<input class="inp" id="c-doc" value="'+esc(c.documento)+'">')+F('Instagram','<input class="inp" id="c-ig" value="'+esc(c.instagram)+'">')+'</div>'
     +'<div class="row2">'+F('Site','<input class="inp" id="c-site" value="'+esc(c.site)+'">')+F('Link da pasta no Drive','<input class="inp" id="c-pasta" value="'+esc(c.pasta_url)+'">')+'</div>'
+    +'<div class="fld"><label>Serviços contratados</label><div style="display:flex;gap:6px 18px;flex-wrap:wrap">'+SERVICOS.map(x => '<label class="chk" style="margin:0;text-transform:none;letter-spacing:0;font-size:13px;color:inherit;font-weight:400"><input type="checkbox" data-serv="'+esc(x)+'" '+(servicosDe(c).includes(x)?'checked':'')+'>'+esc(x)+'</label>').join('')+'</div></div>'
     +F('Observações','<textarea class="txa" id="c-obs">'+esc(c.obs)+'</textarea>')
     +(id?'<label class="chk"><input type="checkbox" id="c-oculta" '+(c.oculta?'checked':'')+'>Ocultar esta conta das listas (não apaga nada)</label>':'')
     +'<datalist id="dl-origens">'+ORIGENS.map(o => '<option value="'+esc(o)+'">').join('')+'</datalist>',
     { salvar: async () => {
-        const d = { nome:vazio(val('c-nome')), tipo:val('c-tipo'), situacao:val('c-sit'), origem:vazio(val('c-origem')), segmento:vazio(val('c-seg')), cidade:vazio(val('c-cid')), uf:vazio(val('c-uf').toUpperCase()), documento:vazio(val('c-doc')), instagram:vazio(val('c-ig')), site:vazio(val('c-site')), pasta_url:vazio(val('c-pasta')), obs:vazio(val('c-obs')), conferir:false };
+        const d = { nome:vazio(val('c-nome')), tipo:val('c-tipo'), situacao:val('c-sit'), origem:vazio(val('c-origem')), segmento:vazio(val('c-seg')), cidade:vazio(val('c-cid')), uf:vazio(val('c-uf').toUpperCase()), documento:vazio(val('c-doc')), instagram:vazio(val('c-ig')), site:vazio(val('c-site')), pasta_url:vazio(val('c-pasta')), obs:vazio(val('c-obs')), servicos:[...document.querySelectorAll('.modal [data-serv]:checked')].map(e => e.dataset.serv), conferir:false };
         if(!d.nome){ aviso('Informe o nome da conta.', true); return false; }
         if(id) d.oculta = marc('c-oculta');
         const r = id ? await sb.from('crm_contas').update(d).eq('id',id).select().single() : await sb.from('crm_contas').insert(d).select().single();
@@ -869,6 +968,13 @@ document.addEventListener('click', async ev => {
     case 'prop': mProp(id); break;
     case 'prop-nova': mProp(null, id); break;
     case 'prop-excluir': confirmar('Excluir proposta','O registro desta proposta será removido.','Excluir', async () => { await excluir('crm_propostas', id, 'propostas', 'a proposta'); }); break;
+    case 'receb': mReceb(id); break;
+    case 'receb-novo': mReceb(null, id); break;
+    case 'receb-ver': { const c=conta(id); fecharConta(); S.aba='recebimentos'; Object.assign(S.f.receb, {q:c?c.nome:'', st:'', serv:''}); render(); window.scrollTo(0,0); break; }
+    case 'receb-baixa': mBaixa(id); break;
+    case 'receb-estornar': confirmar('Desfazer recebimento','A parcela volta para a lista do que falta receber.','Desfazer', () => mudarPag(id, {status:'pendente', pago_em:null}, 'A parcela voltou para a receber.')); break;
+    case 'receb-cancelar': confirmar('Cancelar lançamento','O lançamento sai das contas a receber e dos totais. Ele continua guardado em Cancelados.','Cancelar lançamento', () => mudarPag(id, {status:'cancelada', pago_em:null}, 'Lançamento cancelado.')); break;
+    case 'receb-reativar': confirmar('Reativar lançamento','O lançamento volta para a lista do que falta receber.','Reativar', () => mudarPag(id, {status:'pendente', pago_em:null}, 'Lançamento reativado.')); break;
     case 'prod': mProd(id); break;
     case 'prod-novo': mProd(); break;
     case 'prod-excluir': confirmar('Excluir produto','O produto sai do catálogo. Prefira marcar como Inativo se ele já foi vendido.','Excluir', async () => { await excluir('crm_produtos', id, 'produtos', 'o produto'); }); break;
