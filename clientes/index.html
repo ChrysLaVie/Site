@@ -3719,13 +3719,54 @@ function copiarMsg(){const {txt}=_montaTexto();navigator.clipboard.writeText(txt
 // ── Aprovar / Reprovar direto no card ──────────────────────────────────────────
 async function _setEtapaCand(id,novaEtapa,obsTxt){
   const idx=_cands.findIndex(c=>c.id===id);if(idx<0)return null;
+  const etapaAntes=_cands[idx].etapa;
   const hist=[...(_cands[idx].historico||[])];
   hist.push({etapa:novaEtapa,data:new Date().toISOString(),obs:obsTxt||'',usuario:getUserName()});
   _cands[idx]={..._cands[idx],etapa:novaEtapa,historico:hist};
   const _tirarAgenda = novaEtapa==='desistiu' ? _agendaTirarDoCandidato(id) : null;
   try{await upsertCand(_cands[idx]);renderFunil();renderCandidatos();renderVagasStats&&renderVagasStats();}catch(e){alert('Erro ao salvar: '+e.message);return null;}
   if(_tirarAgenda){ const n=await _tirarAgenda; if(n) showToast('📅 '+n+' entrevista(s) tirada(s) da agenda'); }
-  return _cands[idx];
+  const _salvo=_cands.find(c=>c.id===id)||_cands[idx];
+  await _ajustarVagaPelaEtapa(_salvo, etapaAntes, _salvo&&_salvo.vagaId);
+  return _salvo;
+}
+// Aprovar ou perder um contratado muda a situação da vaga (30/12/2026). Antes o
+// painel mudava só a etapa do candidato: a vaga seguia aberta, recebendo
+// candidaturas e sem vencimento da parcela de fechamento. Agora ele pergunta;
+// nada fecha nem reabre sem confirmação.
+function _etapaContratado(e){ return e==='aprovacao' || e==='admissao'; }
+async function _ajustarVagaPelaEtapa(c, etapaAntes, vagaAntesId){
+  try{
+    if(!c || isClienteExterno()) return;
+    const antes=_etapaContratado(etapaAntes), agora=_etapaContratado(c.etapa);
+    if(antes===agora) return;
+    const v=getVagas().find(x=>x.id===(agora?c.vagaId:vagaAntesId));
+    if(!v || v.empresaId==='bancolavie') return;
+    const qtd=v.qtd||1, fech=v.qtdFechadas||0;
+    if(agora){
+      if(v.status!=='aberta' && v.status!=='pausada') return;
+      const novas=Math.min(qtd, fech+1), completa=novas>=qtd;
+      if(!confirm(c.nome+' foi aprovado(a) para "'+v.titulo+'".\n\n'+(completa
+        ? 'Fechar a vaga agora?\n\nOK: encerra a vaga com a data de hoje.'
+        : 'Registrar '+novas+' de '+qtd+' posições preenchidas?\n\nOK: registra, e a vaga continua aberta.')+'\nCancelar: a vaga fica como está.')) return;
+      await _salvarSituacaoVaga({...v, qtdFechadas:novas, status:completa?'encerrada':v.status, dataEncerramento:completa?hojeLocalISO():v.dataEncerramento, atualizadoPor:getUserName()});
+      showToast(completa?'✅ Vaga encerrada':'✅ '+novas+' de '+qtd+' posições preenchidas');
+      return;
+    }
+    // Saiu um contratado. Se os outros contratados já cobrem as posições fechadas, nada muda.
+    if(!fech || getCands().filter(x=>x.id!==c.id && x.vagaId===v.id && _etapaContratado(x.etapa)).length>=fech) return;
+    if(v.status==='encerrada'){
+      if(confirm(c.nome+' não segue mais em "'+v.titulo+'", que está encerrada.\n\nReabrir a vaga agora?')) await reabrirVaga(v.id, 'Reposição: '+c.nome+' não seguiu na vaga');
+    } else if(v.status==='aberta' || v.status==='pausada'){
+      if(!confirm(c.nome+' não segue mais em "'+v.titulo+'".\n\nVoltar para '+(fech-1)+' de '+qtd+' posições preenchidas?')) return;
+      await _salvarSituacaoVaga({...v, qtdFechadas:fech-1, atualizadoPor:getUserName()});
+    }
+  }catch(e){ alert('O candidato foi salvo, mas a vaga não foi atualizada: '+(e.message||e)); }
+}
+async function _salvarSituacaoVaga(v){
+  await upsertVaga(v);
+  _localUpsert(_vagas, v);
+  renderVagasStats(); renderVagas(); renderDashboard();
 }
 function aprovarCard(id){
   const c=getCands().find(x=>x.id===id);if(!c)return;
@@ -3916,9 +3957,9 @@ async function salvarVaga() {
 // garantia). Guarda a data de reabertura + motivo separado da abertura
 // original, para os indicadores de tempo (SLA, "Tempo La Vie" etc.) contarem
 // esse novo ciclo em vez de herdar o tempo do ciclo já concluído.
-async function reabrirVaga(id){
+async function reabrirVaga(id, motivoSugerido){
   const v = getVagas().find(x=>x.id===id); if(!v) return;
-  const motivo = prompt('Motivo da reabertura (ex.: "Reposição — colaborador pediu demissão dentro da garantia de 60 dias"):', v.motivoReabertura||'');
+  const motivo = prompt('Motivo da reabertura (ex.: "Reposição — colaborador pediu demissão dentro da garantia de 60 dias"):', motivoSugerido||v.motivoReabertura||'');
   if(motivo === null) return; // cancelou
   const hoje = hojeLocalISO();
   // Preserva o ciclo que está sendo encerrado (abertura + encerramento dele)
@@ -4475,7 +4516,8 @@ async function atualizarCandidato(){
   }
   _cands[idx]={..._cands[idx],nome,cpf,tel,email,vagaId:novaVaga||vagaAntiga,etapa:novaEtapa,obs:obs,linkedin:linkedin,historico:hist};
   const _tirarAgenda = (novaEtapa==='desistiu' && etapaAntiga!=='desistiu') ? _agendaTirarDoCandidato(id) : null;
-  try{await upsertCand(_cands[idx]);if(_tirarAgenda){ _tirarAgenda.then(n=>{ if(n) showToast('📅 '+n+' entrevista(s) tirada(s) da agenda'); }); }closeModal('modal-mover-cand');renderFunil();renderCandidatos();renderVagasStats&&renderVagasStats();showToast('✅ Candidato atualizado!');}catch(e){alert('Erro: '+e.message);}
+  try{await upsertCand(_cands[idx]);if(_tirarAgenda){ _tirarAgenda.then(n=>{ if(n) showToast('📅 '+n+' entrevista(s) tirada(s) da agenda'); }); }closeModal('modal-mover-cand');renderFunil();renderCandidatos();renderVagasStats&&renderVagasStats();showToast('✅ Candidato atualizado!');}catch(e){alert('Erro: '+e.message);return;}
+  await _ajustarVagaPelaEtapa(_cands.find(c=>c.id===id), etapaAntiga, vagaAntiga);
 }
 async function excluirCandidato(){const id=document.getElementById('mc-id').value;if(!confirm('Excluir?'))return;try{ await deleteCand(id); }catch(e){ alert('O candidato não foi excluído: '+(e.message||e)); return; }_cands=_cands.filter(c=>c.id!==id);closeModal('modal-mover-cand');renderFunil();renderCandidatos();}
 
@@ -7510,6 +7552,8 @@ async function sincronizarParcelas(){
   // Em empresa de mentoria não há vaga nenhuma, e rodar aqui apagaria os
   // lançamentos do contrato como se fossem parcelas órfãs.
   if(!empresaTemProduto('rs')) return;
+  // Só a La Vie gera e corrige parcelas. O login do cliente apenas consulta.
+  if(isClienteExterno()) return;
   const vagas=getVagasCobradas();
   // Se o carregamento das vagas falhou (rede instável) e o app ainda não tem
   // nenhuma vaga em memória, NUNCA trata as parcelas existentes como órfãs —
@@ -7529,8 +7573,8 @@ async function sincronizarParcelas(){
   // Migração: remove parcelas antigas que não batem com o modelo atual (ex.: 25/25/50 -> 50/50)
   const idsValidos=new Set();
   vagas.forEach(v=>_parcelasDef().forEach(d=>idsValidos.add(v.id+'-p'+d.n)));
-  // Nunca apaga parcela paga, nem de outro cliente.
-  const remover=_pagamentos.filter(p=>!idsValidos.has(p.id) && !/-saldo\d/.test(p.id) && (p.origem||'rs')==='rs' && p.status!=='pago' && (!p.empresaId || p.empresaId===_emp));
+  // Nunca apaga parcela paga, nem de outro cliente, nem lançamento feito à mão.
+  const remover=_pagamentos.filter(p=>!idsValidos.has(p.id) && !/-(saldo|manual)\d/.test(p.id) && (p.origem||'rs')==='rs' && p.status!=='pago' && (!p.empresaId || p.empresaId===_emp));
   if(remover.length){
     for(const p of remover){ if(!(typeof DEMO_MODE!=='undefined'&&DEMO_MODE)){try{await sb.from('pagamentos').delete().eq('id',p.id);}catch(e){}} }
     const _removidos=new Set(remover.map(p=>p.id));
