@@ -188,7 +188,7 @@ function servidor(){
   ok('arquivar tira da lista sem apagar', (await p.locator('.mat').count())===0 && (await p.evaluate(()=>window.__DB__.crm_materiais.length))===2);
   await p.selectOption('[data-in="mat.canal"]',''); await p.check('[data-in="mat.arquivados"]'); await p.waitForTimeout(100);
   await p.click('.mat:has-text("Post de vaga") .n'); await p.click('[data-act="mat-excluir"]'); await p.waitForTimeout(100); await p.click('#m-salvar'); await p.waitForTimeout(300);
-  ok('excluir material remove registro e arquivo', (await p.evaluate(()=>window.__DB__.crm_materiais.length===1 && window.__ARQ__.length===0)));
+  ok('excluir material remove o registro e mantém o arquivo guardado', (await p.evaluate(()=>window.__DB__.crm_materiais.length===1 && window.__ARQ__.length===1)));
   await p.screenshot({path:SAIDA+'/08-materiais.png', fullPage:true});
   // Canais
   await p.click('[data-act="aba"][data-id="canais"]');
